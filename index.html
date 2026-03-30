@@ -1,0 +1,3654 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>FlowDoc Builder</title>
+	</head>
+	<body>
+		<style>
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+			:root {
+				--bg: #0e0816;
+				--surface: #171024;
+				--surface2: #20152f;
+				--surface3: #2b1c40;
+				--border: #463063;
+				--text: #f4eeff;
+				--muted: #b5a4ce;
+				--accent: #8d4cd6;
+				--accent-strong: #6d28b4;
+				--accent-soft: rgba(141, 76, 214, 0.15);
+				--success: #7db68d;
+				--warn: #d1a45e;
+				--danger: #d08aa5;
+				--shadow: 0 22px 52px rgba(7, 4, 15, 0.34);
+				--md-pre-bg: #120d1b;
+				--md-pre-border: #3b2757;
+				--md-heading-1: #dfc5ff;
+				--md-heading-2: #cda7ff;
+				--md-heading-3: #9bcbb9;
+				--md-fence: #f0c989;
+				--md-marker: #f0a9c8;
+				--md-key: #c7a2ff;
+				--md-inline-code: #f2d695;
+				--md-inline-code-bg: rgba(19, 12, 30, 0.55);
+				--md-inline-code-border: rgba(70, 48, 99, 0.7);
+				--md-strong: #f4eeff;
+				--md-text-color: #f4eeff;
+				--md-json-key: #c7a2ff;
+				--md-json-str: #efe3ff;
+				--md-json-num: #f2d695;
+				--md-json-bool: #f0a9c8;
+				--md-json-null: #9f93b6;
+			}
+			:root[data-theme="light"] {
+				--bg: #f6f1fc;
+				--surface: #ffffff;
+				--surface2: #f1e8fb;
+				--surface3: #e7daf8;
+				--border: #dac9ef;
+				--text: #281a39;
+				--muted: #6d5d84;
+				--accent: #7a3fc0;
+				--accent-strong: #5f279e;
+				--accent-soft: rgba(122, 63, 192, 0.1);
+				--success: #5c8a67;
+				--warn: #9b7441;
+				--danger: #9b6078;
+				--shadow: 0 18px 42px rgba(43, 24, 67, 0.12);
+				--md-pre-bg: #fbf8ff;
+				--md-pre-border: #d8c4f0;
+				--md-heading-1: #6d28b4;
+				--md-heading-2: #7a3fc0;
+				--md-heading-3: #346b4f;
+				--md-fence: #9b7441;
+				--md-marker: #a0577b;
+				--md-key: #7440ba;
+				--md-inline-code: #7a5520;
+				--md-inline-code-bg: rgba(122, 63, 192, 0.08);
+				--md-inline-code-border: rgba(122, 63, 192, 0.18);
+				--md-strong: #281a39;
+				--md-text-color: #3d2b54;
+				--md-json-key: #7440ba;
+				--md-json-str: #4e3e67;
+				--md-json-num: #8a622f;
+				--md-json-bool: #9b6078;
+				--md-json-null: #7b6c92;
+			}
+			body {
+				margin: 0;
+				min-height: 100vh;
+				background: var(--bg);
+				color: var(--text);
+				font-family:
+					"Segoe UI",
+					system-ui,
+					-apple-system,
+					sans-serif;
+			}
+			.builder-shell {
+				max-width: 1420px;
+				margin: 0 auto;
+				padding: 26px;
+			}
+			.builder-header {
+				display: flex;
+				align-items: stretch;
+				justify-content: space-between;
+				gap: 20px;
+				margin-bottom: 18px;
+			}
+			.builder-brand {
+				display: flex;
+				align-items: flex-start;
+				gap: 16px;
+				flex: 1;
+			}
+			.builder-mark {
+				width: 58px;
+				height: 58px;
+				border-radius: 18px;
+				background: linear-gradient(
+					135deg,
+					var(--accent),
+					var(--accent-strong)
+				);
+				border: 1px solid rgba(255, 255, 255, 0.14);
+				box-shadow:
+					inset 0 1px 0 rgba(255, 255, 255, 0.15),
+					0 14px 28px rgba(0, 0, 0, 0.24);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 1rem;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+				flex-shrink: 0;
+			}
+			.builder-kicker {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 8px;
+				padding: 5px 10px;
+				border-radius: 999px;
+				border: 1px solid var(--border);
+				background: var(--accent-soft);
+				color: var(--accent);
+				font-size: 0.72rem;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+			}
+			.builder-header-copy {
+				flex: 1;
+			}
+			.builder-header h1 {
+				margin: 0;
+				font-size: 1.72rem;
+			}
+			.builder-header p {
+				margin: 8px 0 0;
+				color: var(--muted);
+				max-width: 820px;
+				line-height: 1.5;
+				font-size: 0.94rem;
+			}
+			.builder-meta {
+				display: flex;
+				flex-direction: column;
+				align-items: stretch;
+				gap: 12px;
+				min-width: 320px;
+			}
+			.author-card {
+				background: linear-gradient(
+					135deg,
+					rgba(141, 76, 214, 0.14),
+					rgba(109, 40, 180, 0.06)
+				);
+				border: 1px solid var(--border);
+				border-radius: 16px;
+				padding: 14px 16px;
+				box-shadow: var(--shadow);
+			}
+			.author-card strong {
+				display: block;
+				font-size: 0.94rem;
+				margin-bottom: 4px;
+			}
+			.author-card span {
+				display: block;
+				color: var(--muted);
+				font-size: 0.84rem;
+				line-height: 1.5;
+			}
+			.builder-toggle,
+			.builder-btn {
+				background: var(--surface2);
+				color: var(--text);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				padding: 10px 14px;
+				font: inherit;
+				cursor: pointer;
+				transition:
+					border-color 0.15s,
+					background 0.15s,
+					transform 0.15s;
+			}
+			.builder-btn:hover,
+			.builder-toggle:hover {
+				border-color: var(--accent);
+				background: var(--surface3);
+			}
+			.builder-btn.primary {
+				background: var(--accent-soft);
+				border-color: var(--accent);
+			}
+			.builder-btn.subtle {
+				color: var(--muted);
+			}
+			.builder-btn.success {
+				border-color: var(--success);
+				color: var(--success);
+			}
+			.builder-btn.warn {
+				border-color: var(--warn);
+				color: var(--warn);
+			}
+			.builder-btn:active,
+			.builder-toggle:active {
+				transform: translateY(1px);
+			}
+			.builder-intro {
+				display: grid;
+				grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+				gap: 16px;
+				margin-bottom: 18px;
+			}
+			.intro-card {
+				background: linear-gradient(
+					180deg,
+					rgba(141, 76, 214, 0.08),
+					rgba(255, 255, 255, 0)
+				);
+				border: 1px solid var(--border);
+				border-radius: 18px;
+				padding: 20px;
+				box-shadow: var(--shadow);
+			}
+			.intro-card h2,
+			.intro-card h3 {
+				margin: 0 0 10px;
+			}
+			.intro-card p,
+			.intro-card li {
+				color: var(--muted);
+				line-height: 1.6;
+				font-size: 0.93rem;
+			}
+			.intro-card ul {
+				margin: 0;
+				padding-left: 18px;
+			}
+			.intro-badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 12px;
+				padding: 5px 10px;
+				border-radius: 999px;
+				border: 1px solid var(--border);
+				background: var(--surface2);
+				color: var(--accent);
+				font-size: 0.74rem;
+				font-weight: 700;
+			}
+			.intro-chip-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-top: 16px;
+			}
+			.intro-chip {
+				display: inline-flex;
+				align-items: center;
+				padding: 6px 10px;
+				border-radius: 999px;
+				border: 1px solid var(--border);
+				background: var(--surface2);
+				color: var(--text);
+				font-size: 0.78rem;
+				font-weight: 600;
+			}
+			.builder-nav {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-bottom: 18px;
+			}
+			.builder-nav-btn {
+				background: var(--surface);
+				border: 1px solid var(--border);
+				color: var(--muted);
+				border-radius: 999px;
+				padding: 9px 14px;
+				font: inherit;
+				font-weight: 600;
+				cursor: pointer;
+			}
+			.builder-nav-btn.active {
+				color: var(--text);
+				border-color: var(--accent);
+				background: var(--accent-soft);
+			}
+			.builder-panel {
+				display: none;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 16px;
+				box-shadow: var(--shadow);
+				padding: 22px;
+			}
+			.builder-panel.active {
+				display: block;
+			}
+			.guide-grid {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 16px;
+			}
+			.guide-card {
+				background: var(--surface2);
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				padding: 18px;
+			}
+			.guide-card-wide {
+				grid-column: 1 / -1;
+			}
+			.guide-card h2,
+			.guide-card h3 {
+				margin: 0 0 10px;
+				font-size: 1rem;
+			}
+			.guide-card p,
+			.guide-card li {
+				color: var(--muted);
+				line-height: 1.55;
+				font-size: 0.9rem;
+			}
+			.guide-card ul {
+				margin: 0;
+				padding-left: 18px;
+			}
+			.guide-card code,
+			.builder-panel code {
+				background: var(--surface3);
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				padding: 2px 6px;
+				font-family: "Courier New", monospace;
+				font-size: 0.86em;
+			}
+			.guide-card pre {
+				margin: 10px 0 0;
+				padding: 12px;
+				border-radius: 10px;
+				background: var(--md-pre-bg);
+				color: var(--md-text-color);
+				border: 1px solid var(--md-pre-border);
+				overflow-x: auto;
+				font-size: 0.78rem;
+				line-height: 1.45;
+			}
+			.guide-card pre,
+			#editorHighlight {
+				tab-size: 2;
+				white-space: pre-wrap;
+				word-break: break-word;
+			}
+			.md-h1,
+			.md-h2,
+			.md-h3 {
+				color: var(--md-heading-2);
+				font-weight: 700;
+			}
+			.md-h1 {
+				color: var(--md-heading-1);
+			}
+			.md-h2 {
+				color: var(--md-heading-2);
+			}
+			.md-h3 {
+				color: var(--md-heading-3);
+			}
+			.md-fence {
+				color: var(--md-fence);
+			}
+			.md-quote-marker,
+			.md-list-marker {
+				color: var(--md-marker);
+				font-weight: 700;
+			}
+			.md-key {
+				color: var(--md-key);
+				font-weight: 700;
+			}
+			.md-inline-code {
+				color: var(--md-inline-code);
+				background: var(--md-inline-code-bg);
+				border: 1px solid var(--md-inline-code-border);
+				border-radius: 4px;
+				padding: 0 4px;
+			}
+			.md-strong {
+				color: var(--md-strong);
+				font-weight: 700;
+			}
+			.md-text {
+				color: var(--md-text-color);
+			}
+			.md-json-key {
+				color: var(--md-json-key);
+			}
+			.md-json-str {
+				color: var(--md-json-str);
+			}
+			.md-json-num {
+				color: var(--md-json-num);
+			}
+			.md-json-bool {
+				color: var(--md-json-bool);
+			}
+			.md-json-null {
+				color: var(--md-json-null);
+			}
+			.ops-toolbar,
+			.preview-toolbar {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				align-items: center;
+				margin-bottom: 14px;
+			}
+			.status-line {
+				margin-left: auto;
+				font-size: 0.84rem;
+				color: var(--muted);
+			}
+			.status-line.error {
+				color: var(--danger);
+			}
+			.status-line.success {
+				color: var(--success);
+			}
+			.editor-wrap {
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				overflow: hidden;
+				background: var(--surface2);
+			}
+			.editor-head {
+				padding: 10px 14px;
+				border-bottom: 1px solid var(--border);
+				font-size: 0.84rem;
+				color: var(--muted);
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+			}
+			.editor-stack {
+				position: relative;
+				min-height: 620px;
+				background: transparent;
+			}
+			#editorHighlight,
+			#configEditor {
+				width: 100%;
+				min-height: 620px;
+				padding: 18px;
+				font-family: "Courier New", monospace;
+				font-size: 0.83rem;
+				line-height: 1.55;
+				margin: 0;
+				border: 0;
+			}
+			#editorHighlight {
+				position: absolute;
+				inset: 0;
+				overflow: auto;
+				pointer-events: none;
+				color: var(--text);
+				background: transparent;
+				scrollbar-width: none;
+				-ms-overflow-style: none;
+			}
+			#editorHighlight::-webkit-scrollbar {
+				display: none;
+			}
+			#configEditor {
+				position: relative;
+				z-index: 1;
+				resize: vertical;
+				background: transparent;
+				color: transparent;
+				-webkit-text-fill-color: transparent;
+				caret-color: var(--text);
+				outline: none;
+				overflow: auto;
+			}
+			#configEditor::selection {
+				background: rgba(125, 166, 202, 0.35);
+			}
+			.preview-frame-wrap {
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				overflow: hidden;
+				background: var(--surface2);
+				min-height: 720px;
+			}
+			.preview-frame-head {
+				padding: 10px 14px;
+				border-bottom: 1px solid var(--border);
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				font-size: 0.84rem;
+				color: var(--muted);
+			}
+			#previewFrame {
+				display: block;
+				width: 100%;
+				height: 760px;
+				border: 0;
+				background: white;
+			}
+			.builder-note {
+				margin-top: 12px;
+				font-size: 0.84rem;
+				color: var(--muted);
+				line-height: 1.5;
+			}
+			.preview-more summary {
+				list-style: none;
+				cursor: pointer;
+				color: var(--muted);
+				font-size: 0.82rem;
+				font-weight: 600;
+				padding: 8px 10px;
+				border-radius: 999px;
+				border: 1px dashed var(--border);
+				background: var(--surface2);
+			}
+			.preview-more summary::-webkit-details-marker {
+				display: none;
+			}
+			.preview-more[open] summary {
+				color: var(--text);
+				border-style: solid;
+			}
+			.preview-more-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin-top: 10px;
+			}
+			.hidden-input {
+				display: none;
+			}
+			@media (max-width: 980px) {
+				.builder-shell {
+					padding: 16px;
+				}
+				.builder-header {
+					flex-direction: column;
+				}
+				.builder-meta {
+					min-width: 0;
+					width: 100%;
+				}
+				.builder-intro {
+					grid-template-columns: 1fr;
+				}
+				.builder-brand {
+					flex-direction: column;
+				}
+				.guide-grid {
+					grid-template-columns: 1fr;
+				}
+				.status-line {
+					margin-left: 0;
+					width: 100%;
+				}
+				.editor-stack,
+				#editorHighlight,
+				#configEditor {
+					min-height: 520px;
+				}
+				#previewFrame {
+					height: 640px;
+				}
+			}
+		</style>
+		<div class="builder-shell">
+			<header class="builder-header">
+				<div class="builder-brand">
+					<div class="builder-mark">JD</div>
+					<div class="builder-header-copy">
+						<div class="builder-kicker">
+							Jornadas, Sistemas e Payloads
+						</div>
+						<h1>FlowDoc Builder</h1>
+						<p>
+							Crie, visualize e exporte documentação HTML de
+							jornadas de dados a partir de um único
+							<code>config.md</code>, com tabs, payloads e
+							glossário inline.
+						</p>
+					</div>
+				</div>
+				<div class="builder-meta">
+					<div class="author-card">
+						<strong>FlowDoc Builder</strong>
+					</div>
+					<button
+						class="builder-toggle"
+						id="builderThemeToggle"
+						type="button"
+						onclick="toggleBuilderTheme()"
+					>
+						Tema: escuro
+					</button>
+				</div>
+			</header>
+
+			<section class="builder-intro">
+				<article class="intro-card">
+					<div class="intro-badge">Sobre o App</div>
+					<h2>O que esta página faz</h2>
+					<p>
+						Esta página permite você criar documentação com jornadas
+						e os payloads enviados para e recebidos de cada sistema.
+						Você pode descrever todo o percurso dos dados: desde os
+						sistemas provedores, passando pelos sistemas da solução,
+						até as saídas para consumidores, filas, bancos e
+						integrações posteriores.
+					</p>
+					<p>
+						O resultado é um HTML pronto para visualização e
+						compartilhamento, com estrutura de wiki, busca, tabs,
+						passos, payloads recolhíveis e glossário. O objetivo é
+						reduzir o esforço de explicar arquiteturas, contratos e
+						jornadas operacionais em documentos espalhados.
+					</p>
+					<div class="intro-chip-row">
+						<span class="intro-chip">Config único em Markdown</span>
+						<span class="intro-chip">Preview ao vivo</span>
+						<span class="intro-chip">HTML exportável</span>
+						<span class="intro-chip">Importação de config</span>
+					</div>
+				</article>
+				<article class="intro-card">
+					<div class="intro-badge">Como usar</div>
+					<h3>Primeiro contato</h3>
+					<ul>
+						<li>
+							A aba <code>Guia</code> explica a sintaxe aceita, os
+							limites do app e mostra um exemplo pronto.
+						</li>
+						<li>
+							A aba <code>Operação</code> permite editar o
+							<code>config.md</code> inline ou importar um
+							arquivo.
+						</li>
+						<li>
+							A aba <code>Preview</code> mostra como a
+							documentação vai ficar antes da exportação.
+						</li>
+						<li>
+							Depois disso, você copia o snippet para a wiki. O
+							HTML completo fica disponível apenas como
+							alternativa para outros ambientes.
+						</li>
+					</ul>
+				</article>
+			</section>
+
+			<nav class="builder-nav">
+				<button
+					class="builder-nav-btn active"
+					data-panel="guide"
+					type="button"
+					onclick="showBuilderPanel('guide')"
+				>
+					1 · Guia
+				</button>
+				<button
+					class="builder-nav-btn"
+					data-panel="operate"
+					type="button"
+					onclick="showBuilderPanel('operate')"
+				>
+					2 · Operação
+				</button>
+				<button
+					class="builder-nav-btn"
+					data-panel="preview"
+					type="button"
+					onclick="showBuilderPanel('preview')"
+				>
+					3 · Preview
+				</button>
+			</nav>
+
+			<section class="builder-panel active" id="panel-guide">
+				<div class="guide-grid">
+					<article class="guide-card">
+						<h2>Padrão do Config</h2>
+						<p>
+							A configuração segue um único
+							<code>config.md</code> em Markdown. O app lê o
+							documento por blocos de nível <code>#</code> e usa a
+							posição das seções para descobrir o papel de cada
+							parte.
+						</p>
+						<ul>
+							<li>
+								A primeira seção livre é o header da página.
+							</li>
+							<li>
+								A segunda seção livre é o bloco de atores e o
+								nome dela aparece no HTML.
+							</li>
+							<li>
+								<code># Tabs</code> continua explícito e
+								delimita as abas.
+							</li>
+							<li>
+								<code># Payloads</code> continua explícito e
+								registra os JSONs.
+							</li>
+							<li>
+								<code># Glossário</code> continua explícito e
+								usa formato <code>chave: valor</code>.
+							</li>
+						</ul>
+						<p>
+							O header pode usar <code># Header</code>,
+							<code># Meta</code> ou já trazer o título
+							diretamente no próprio <code>#</code>.
+						</p>
+						<pre>
+# Journey Data Mapping
+service: ms-payments
+endpoint: POST /payments
+description: >
+  Este microsserviço centraliza a criação e a confirmação
+  de pagamentos, além da publicação dos eventos do fluxo.</pre
+						>
+					</article>
+
+					<article class="guide-card">
+						<h2>Header e Atores</h2>
+						<p>
+							No header, use linhas <code>chave: valor</code>. Se
+							o primeiro <code>#</code> já for o nome desejado da
+							página,
+							<code>title:</code>
+							passa a ser opcional. Para descrições maiores, use
+							<code>description: &gt;</code> e continue o texto em
+							linhas indentadas.
+						</p>
+						<ul>
+							<li>
+								<code>service</code> e
+								<code>endpoint</code> continuam opcionais.
+							</li>
+							<li>
+								<code>description</code> pode ser simples ou
+								multilinha.
+							</li>
+							<li>
+								A segunda seção livre pode se chamar
+								<code># Atores</code>,
+								<code># Participantes</code> ou qualquer outro
+								nome.
+							</li>
+							<li>Grupos usam <code>## Nome do Grupo</code>.</li>
+							<li>Atores usam <code>- Nome do Ator</code>.</li>
+							<li>
+								O nome dessa segunda seção vira o título
+								mostrado no card de atores.
+							</li>
+							<li>
+								<code>section:</code> ainda funciona por
+								compatibilidade, mas não é necessário.
+							</li>
+						</ul>
+						<pre>
+# Meu serviço legal
+service: ms-meu-servico
+endpoint: POST /meu-endpoint
+description: >
+  Este microsserviço é responsável por receber os dados
+  de entrada, orquestrar a solução e devolver o resultado.
+
+# Atores
+
+## Entrada
+- Checkout
+- App Mobile
+
+## Domínio
+- ms-payments
+- PSP [color: orange]</pre
+						>
+					</article>
+
+					<article class="guide-card">
+						<h2>Tabs e Componentes Aceitos</h2>
+						<p>
+							Cada aba é uma subseção dentro de
+							<code># Tabs</code>. Os atributos da aba ficam em
+							linhas simples como <code>description:</code> e
+							<code>color:</code>. O conteúdo pode vir direto
+							abaixo, sem precisar de bloco <code>```md</code>.
+						</p>
+						<ul>
+							<li><code>## Nome da Aba</code>: cria uma aba.</li>
+							<li>
+								<code>description:</code>: texto da pílula na
+								navegação.
+							</li>
+							<li><code>color:</code>: cor da pílula.</li>
+							<li>
+								<code>jornada:</code> ou <code>journey:</code>:
+								abre uma jornada.
+							</li>
+							<li><code>###</code>: fase ou agrupador visual.</li>
+							<li>
+								<code>####</code>: passo do fluxo ou branch
+								<code>branch_a</code>/<code>branch_b</code>.
+							</li>
+						</ul>
+						<p>
+							No formato inline sem fence, <code>##</code> fica
+							reservado para iniciar uma nova tab. Por isso,
+							dentro da aba o conteúdo começa em
+							<code>jornada:</code> e desce um nível para
+							<code>###</code> e <code>####</code>.
+						</p>
+						<p>
+							Dentro da aba, os atributos do passo também podem
+							ser declarados sem
+							<code>&gt;</code>. O prefixo legado continua aceito,
+							mas não é mais obrigatório.
+						</p>
+						<ul>
+							<li>
+								<code>desc:</code>: descrição curta do passo.
+							</li>
+							<li>
+								<code>payload:</code>,
+								<code>payload_label:</code> e
+								<code>payload_state:</code>.
+							</li>
+							<li>
+								<code>db:</code>, <code>db_title:</code>,
+								<code>db_note:</code>.
+							</li>
+							<li>
+								<code>note:</code>, <code>info:</code>,
+								<code>warn:</code>, <code>timer:</code>.
+							</li>
+							<li>
+								<code>mode: reference</code> para tabs catálogo.
+							</li>
+							<li>
+								<code>autoload: payloads</code> para completar
+								automaticamente a aba de referência com os itens
+								de <code># Payloads</code>.
+							</li>
+						</ul>
+						<pre>
+# Tabs
+## Iniciação
+description: Jornada
+color: blue
+
+jornada: Criar pagamento
+info: Fluxo síncrono de criação de pagamento.
+
+### Entrada
+#### Checkout → POST /payments → ms-payments
+desc: Recebe o pedido de pagamento.
+payload: payment-create-req
+payload_label: Request</pre
+						>
+					</article>
+
+					<article class="guide-card">
+						<h2>Payloads e Glossário</h2>
+						<p>
+							Os payloads ficam centralizados em
+							<code># Payloads</code>. Cada payload é uma subseção
+							<code>## chave</code> com um bloco
+							<code>```json</code> ou <code>```jsonc</code>. Nas
+							tabs, o passo só referencia a chave. Em tabs de
+							referência,
+							<code>autoload: payloads</code>
+							permite puxar automaticamente os JSONs registrados e
+							complementar o catálogo manual.
+						</p>
+						<pre>
+# Payloads
+## payment-create-req
+```json
+{
+  "order_id": "ORD-20260319-001",
+  "amount": 199.9
+}
+```
+
+# Glossário
+payment_id: Identificador único do pagamento.
+psp: Provedor externo de pagamento.
+webhook: Callback assíncrono do PSP.</pre
+						>
+						<p>
+							O glossário é propositalmente simples neste builder:
+							cada linha vira um termo e uma definição.
+						</p>
+					</article>
+
+					<article class="guide-card">
+						<h2>O Que Não É Aceito Aqui</h2>
+						<ul>
+							<li>
+								Não aceita múltiplos arquivos para tabs ou
+								payloads.
+							</li>
+							<li>
+								Não aceita <code>&gt; file:</code> em tabs nem
+								em payloads.
+							</li>
+							<li>
+								Não aceita pasta <code>tabs/</code> ou
+								<code>payloads/</code>.
+							</li>
+							<li>
+								Não aceita config fragmentado entre vários
+								documentos.
+							</li>
+							<li>
+								Se o payload não tiver bloco
+								<code>```json</code> ou <code>```jsonc</code>,
+								ele falha.
+							</li>
+						</ul>
+						<p>
+							Compatibilidade: <code># Meta</code>,
+							<code># Sistemas Envolvidos</code>, linhas com
+							<code>&gt; chave: valor</code> e blocos
+							<code>```md</code>
+							ainda são aceitos, mas o padrão recomendado é o
+							formato simplificado.
+						</p>
+					</article>
+
+					<article class="guide-card">
+						<h2>Fluxo de Uso</h2>
+						<ul>
+							<li>
+								Edite o <code>config.md</code> direto na aba de
+								operação ou importe um arquivo.
+							</li>
+							<li>Gere o preview para validar a renderização.</li>
+							<li>
+								Revise a navegação, os passos, os payloads e o
+								glossário.
+							</li>
+							<li>
+								Para wiki, copie o snippet. O HTML completo fica
+								como opção secundária para outros ambientes.
+							</li>
+						</ul>
+					</article>
+
+					<article class="guide-card guide-card-wide">
+						<h2>Exemplo Pronto</h2>
+						<p>
+							Depois de entender a estrutura, você pode usar este
+							modelo como base ou clicar em
+							<code>Carregar exemplo</code> na aba de operação.
+						</p>
+						<pre>
+# MS Payments — Operação de Pagamentos
+service: ms-payments
+endpoint: POST /payments
+description: >
+  Este microsserviço é responsável por criar pagamentos,
+  confirmar status por webhook e propagar os eventos
+  consolidados para os sistemas consumidores.
+
+# Atores
+
+## Canais
+- Checkout
+- App Mobile
+
+## Domínio
+- ms-payments
+- PSP
+- ms-orders
+
+# Tabs
+## Iniciação
+description: Jornada
+color: blue
+
+jornada: Criar pagamento
+### Entrada
+#### Checkout → POST /payments → ms-payments
+payload: payment-create-req
+
+## Referência
+description: Catálogo
+color: purple
+
+mode: reference
+autoload: payloads
+
+# Payloads
+## payment-create-req
+```json
+{
+  "order_id": "ORD-20260319-001",
+  "amount": 199.9
+}
+```
+
+# Glossário
+payment_id: Identificador único do pagamento.</pre
+						>
+					</article>
+				</div>
+			</section>
+
+			<section class="builder-panel" id="panel-operate">
+				<div class="ops-toolbar">
+					<button
+						class="builder-btn"
+						id="loadExampleBtn"
+						type="button"
+						onclick="builderLoadExample()"
+					>
+						Carregar exemplo
+					</button>
+					<button
+						class="builder-btn"
+						id="importConfigBtn"
+						type="button"
+						onclick="
+							document.getElementById('configFileInput').click()
+						"
+					>
+						Importar config
+					</button>
+					<button
+						class="builder-btn primary"
+						id="renderBtn"
+						type="button"
+						onclick="builderRender()"
+					>
+						Gerar preview
+					</button>
+					<span class="status-line" id="editorStatus"
+						>Pronto para editar ou importar um config.</span
+					>
+				</div>
+				<input
+					class="hidden-input"
+					id="configFileInput"
+					type="file"
+					accept=".md,text/markdown,text/plain"
+					onchange="builderFileChange(this)"
+				/>
+				<div class="editor-wrap">
+					<div class="editor-head">
+						<span>Editor do <code>config.md</code></span>
+						<span
+							>Formato suportado: config único com seções
+							inline</span
+						>
+					</div>
+					<div class="editor-stack">
+						<pre id="editorHighlight" aria-hidden="true"></pre>
+						<textarea
+							id="configEditor"
+							spellcheck="false"
+							oninput="builderEditorInput()"
+							onscroll="builderEditorScroll()"
+						></textarea>
+					</div>
+				</div>
+				<p class="builder-note">
+					O preview desta ferramenta usa a mesma DSL de jornadas,
+					passos, referências, glossário e payloads recolhíveis. Nesta
+					versão da wiki, a entrada é sempre um documento único.
+				</p>
+			</section>
+
+			<section class="builder-panel" id="panel-preview">
+				<div class="preview-toolbar">
+					<button
+						class="builder-btn primary"
+						id="renderPreviewBtn"
+						type="button"
+						onclick="builderRender()"
+					>
+						Atualizar preview
+					</button>
+					<button
+						class="builder-btn warn"
+						id="copyMacroBtn"
+						type="button"
+						onclick="builderCopyMacro()"
+					>
+						Copiar snippet da wiki
+					</button>
+					<details class="preview-more">
+						<summary>Mais opções de exportação</summary>
+						<div class="preview-more-actions">
+							<button
+								class="builder-btn subtle"
+								id="copyHtmlBtn"
+								type="button"
+								onclick="builderCopyHtml()"
+							>
+								Copiar HTML completo
+							</button>
+							<button
+								class="builder-btn subtle"
+								id="downloadHtmlBtn"
+								type="button"
+								onclick="builderDownloadHtml()"
+							>
+								Baixar HTML completo
+							</button>
+						</div>
+					</details>
+					<span class="status-line" id="previewStatus"
+						>Nenhum HTML gerado ainda.</span
+					>
+				</div>
+				<div class="preview-frame-wrap">
+					<div class="preview-frame-head">
+						<span>Resultado renderizado</span>
+						<span id="previewMeta">Sem build</span>
+					</div>
+					<iframe
+						id="previewFrame"
+						title="Preview do HTML gerado"
+					></iframe>
+				</div>
+				<p class="builder-note">
+					Para publicar na wiki, use
+					<code>Copiar snippet da wiki</code>. Essa é a saída padrão
+					para macro HTML, porque gera um fragmento com
+					<code>&lt;style&gt;</code>, markup e
+					<code>&lt;script&gt;</code>, sem <code>&lt;html&gt;</code>,
+					<code>&lt;head&gt;</code> nem <code>&lt;body&gt;</code>. O
+					HTML completo fica como opção secundária para ambientes que
+					aceitem um documento inteiro.
+				</p>
+			</section>
+		</div>
+
+		<textarea id="defaultConfigSeed" hidden>
+# MS Payments — Operação de Pagamentos
+service: ms-payments
+endpoint: POST /payments
+description: >
+  Este microsserviço é responsável por criar pagamentos,
+  receber confirmações do PSP e distribuir os eventos
+  consolidados do fluxo para outros sistemas.
+
+# Atores
+
+## Canais
+- Checkout
+- App Mobile
+
+## Domínio
+- ms-payments
+- PSP
+- ms-orders
+
+# Tabs
+## Iniciação
+description: Jornada
+color: blue
+
+jornada: Criar pagamento
+info: Fluxo síncrono para criar um pagamento e devolver o identificador inicial.
+
+### Entrada
+#### Checkout → POST /payments → ms-payments
+desc: Recebe o pedido de pagamento.
+payload: payment-create-req
+payload_label: Request
+
+#### ms-payments → POST /psp/payments → PSP
+desc: Encaminha a criação ao PSP.
+payload: psp-create-req
+payload_label: Request PSP
+
+#### PSP → 201 Created → ms-payments
+desc: PSP confirma criação do pagamento.
+payload: psp-create-res
+payload_label: Response PSP
+
+#### ms-payments → 201 Created → Checkout
+desc: Devolve o identificador do pagamento ao canal.
+payload: payment-create-res
+payload_label: Response
+payload_state: open
+
+## Confirmação
+description: Evento
+color: orange
+
+jornada: Confirmar pagamento
+info: Confirmação assíncrona após o PSP concluir a captura.
+
+### Webhook
+#### PSP → POST /payments/webhook → ms-payments
+desc: Webhook do PSP informando pagamento confirmado.
+payload: payment-webhook
+payload_label: Webhook
+
+#### ms-payments → POST /orders/payments/confirm → ms-orders
+desc: Notifica o domínio de pedidos.
+payload: order-confirm-req
+payload_label: Evento para pedidos
+
+#### ms-payments → PostgreSQL
+desc: Atualiza o status consolidado do pagamento.
+db: UPSERT | tabela: payment | tabela: payment_history
+db_note: Persiste status final e trilha de auditoria.
+
+## Referência
+description: Catálogo
+color: purple
+
+mode: reference
+autoload: payloads
+### Endpoints
+#### Criar pagamento
+method: POST /payments
+journey: Criar pagamento
+desc: Endpoint principal para iniciar uma cobrança.
+payload: payment-create-req
+payload_state: open
+
+#### Webhook de confirmação
+method: POST /payments/webhook
+journey: Confirmar pagamento
+desc: Callback assíncrono usado pelo PSP para atualizar o status.
+payload: payment-webhook
+
+# Payloads
+## payment-create-req
+```json
+{
+  "order_id": "ORD-20260319-001",
+  "amount": 199.9,
+  "currency": "BRL",
+  "customer": {
+    "document": "12345678909",
+    "email": "cliente@empresa.com"
+  }
+}
+```
+
+## psp-create-req
+```json
+{
+  "merchant_reference": "ORD-20260319-001",
+  "amount": 199.9,
+  "currency": "BRL"
+}
+```
+
+## psp-create-res
+```json
+{
+  "payment_id": "PAY-90870",
+  "status": "CREATED"
+}
+```
+
+## payment-create-res
+```json
+{
+  "payment_id": "PAY-90870",
+  "status": "PENDING"
+}
+```
+
+## payment-webhook
+```json
+{
+  "payment_id": "PAY-90870",
+  "status": "CONFIRMED",
+  "confirmed_at": "2026-03-19T14:15:00Z"
+}
+```
+
+## order-confirm-req
+```json
+{
+  "order_id": "ORD-20260319-001",
+  "payment_id": "PAY-90870",
+  "status": "CONFIRMED"
+}
+```
+
+# Glossário
+payment_id: Identificador único do pagamento.
+psp: Provedor externo responsável pela autorização e captura.
+webhook: Callback HTTP assíncrono enviado pelo PSP.
+	</textarea
+		>
+
+		<script>
+			(function () {
+				"use strict";
+				var TAG_STYLE_OPEN = "<" + "style>";
+				var TAG_STYLE_CLOSE = "<" + "/style>";
+				var TAG_SCRIPT_OPEN = "<" + "script>";
+				var TAG_SCRIPT_CLOSE = "<" + "/script>";
+				var TAG_HTML_OPEN = "<" + 'html lang="pt-BR">';
+				var TAG_HTML_CLOSE = "<" + "/html>";
+				var TAG_HEAD_OPEN = "<" + "head>";
+				var TAG_HEAD_CLOSE = "<" + "/head>";
+				var TAG_BODY_OPEN = "<" + "body>";
+				var TAG_BODY_CLOSE = "<" + "/body>";
+				var TAG_TITLE_OPEN = "<" + "title>";
+				var TAG_TITLE_CLOSE = "<" + "/title>";
+				var TAG_META_CHARSET = "<" + 'meta charset="UTF-8" />';
+				var TAG_META_VIEWPORT =
+					"<" +
+					'meta name="viewport" content="width=device-width, initial-scale=1.0" />';
+				var DOC_TYPE = "<" + "!DOCTYPE html>";
+				var ACTOR_PALETTE = [
+					"blue",
+					"purple",
+					"green",
+					"yellow",
+					"red",
+					"orange",
+					"teal",
+					"pink",
+				];
+				var ACTOR_BADGE_MAP = {
+					autopilot: "badge-autopilot",
+					guardian: "badge-guardian",
+					"ms-cim": "badge-cim",
+					"customer interaction management": "badge-cim",
+					"ms-finish": "badge-finish",
+					postgresql: "badge-postgres",
+					"postgresql (base do saga)": "badge-postgres",
+					saga: "badge-saga",
+					canal: "badge-canal",
+					canais: "badge-canal",
+					wde: "badge-wde",
+					"wde / sfa": "badge-wde",
+					sfa: "badge-wde",
+					kafka: "badge-kafka",
+					"kafka / eventhub": "badge-kafka",
+					bdi: "badge-bdi",
+					pre_roteamento: "badge-preroteamento",
+					"pre-roteamento": "badge-preroteamento",
+				};
+				var OUTPUT_STYLES =
+					'\n				*,\n				*::before,\n				*::after { box-sizing: border-box; margin: 0; padding: 0; }\n				:root {\n					--bg: #0f141a;\n					--surface: #161d25;\n					--surface2: #1d2731;\n					--surface3: #24313d;\n					--border: #304050;\n					--text: #dce5ef;\n					--muted: #93a1b2;\n					--guardian: #7da6ca;\n					--guardian-bg: #142332;\n					--cim: #9caec6;\n					--cim-bg: #1b2634;\n					--postgres: #7ca88d;\n					--postgres-bg: #15261d;\n					--autopilot: #c5a977;\n					--autopilot-bg: #2a2418;\n					--saga: #c59090;\n					--saga-bg: #2c1d20;\n					--kafka: #c5a16d;\n					--kafka-bg: #2b2218;\n					--finish: #7ca88d;\n					--finish-bg: #15261d;\n					--bdi: #7da6ca;\n					--bdi-bg: #142332;\n					--preroteamento: #a1a8c8;\n					--preroteamento-bg: #20263a;\n					--wde: #b99578;\n					--wde-bg: #2b2119;\n					--canal: #7da6ca;\n					--canal-bg: #142332;\n					--method-post: #8fb89c;\n					--method-get: #89aecd;\n					--code-bg: #0d1319;\n					--code-border: #253343;\n					--code-text: #dae3ee;\n					--code-key: #8fb7d5;\n					--code-str: #c0d3e2;\n					--code-num: #d2b37b;\n					--code-bool: #d39a95;\n					--code-null: #8794a3;\n					--journey-bg: linear-gradient(135deg, rgba(125, 166, 202, 0.12), rgba(156, 174, 198, 0.08));\n					--journey-border: rgba(125, 166, 202, 0.28);\n					--radius: 8px;\n					--c-blue: #7da6ca;\n					--c-blue-bg: #142332;\n					--c-purple: #a1a8c8;\n					--c-purple-bg: #20263a;\n					--c-green: #7ca88d;\n					--c-green-bg: #15261d;\n					--c-yellow: #c5a977;\n					--c-yellow-bg: #2a2418;\n					--c-red: #c59090;\n					--c-red-bg: #2c1d20;\n					--c-orange: #c5a16d;\n					--c-orange-bg: #2b2218;\n					--c-teal: #7bb0aa;\n					--c-teal-bg: #152722;\n					--c-pink: #b997aa;\n					--c-pink-bg: #2b2028;\n				}\n				:root[data-theme="light"] {\n					--bg: #f3f5f8;\n					--surface: #ffffff;\n					--surface2: #edf1f5;\n					--surface3: #e4ebf2;\n					--border: #c9d3df;\n					--text: #1d2733;\n					--muted: #607082;\n					--guardian: #476c8f;\n					--guardian-bg: #deebf4;\n					--cim: #596d88;\n					--cim-bg: #e1e8ef;\n					--postgres: #4f7560;\n					--postgres-bg: #deede2;\n					--autopilot: #8a7248;\n					--autopilot-bg: #f2eadc;\n					--saga: #8c5f63;\n					--saga-bg: #f1e1e2;\n					--kafka: #8a6d45;\n					--kafka-bg: #f2e8da;\n					--finish: #4f7560;\n					--finish-bg: #deede2;\n					--bdi: #476c8f;\n					--bdi-bg: #deebf4;\n					--preroteamento: #6a7190;\n					--preroteamento-bg: #e5e8f3;\n					--wde: #83634d;\n					--wde-bg: #efe2d8;\n					--canal: #476c8f;\n					--canal-bg: #deebf4;\n					--method-post: #4f7560;\n					--method-get: #476c8f;\n					--code-bg: #f7f9fb;\n					--code-border: #d6dee8;\n					--code-text: #20303f;\n					--code-key: #3c6586;\n					--code-str: #5a7388;\n					--code-num: #8a6d45;\n					--code-bool: #8c5f63;\n					--code-null: #7b8794;\n					--journey-bg: linear-gradient(135deg, rgba(71, 108, 143, 0.08), rgba(89, 109, 136, 0.05));\n					--journey-border: rgba(71, 108, 143, 0.18);\n					--c-blue: #476c8f;\n					--c-blue-bg: #deebf4;\n					--c-purple: #6a7190;\n					--c-purple-bg: #e5e8f3;\n					--c-green: #4f7560;\n					--c-green-bg: #deede2;\n					--c-yellow: #8a7248;\n					--c-yellow-bg: #f2eadc;\n					--c-red: #8c5f63;\n					--c-red-bg: #f1e1e2;\n					--c-orange: #8a6d45;\n					--c-orange-bg: #f2e8da;\n					--c-teal: #4f7d78;\n					--c-teal-bg: #deefec;\n					--c-pink: #87677a;\n					--c-pink-bg: #efe1e7;\n				}\n				:root[data-theme="corp"] {\n					--bg: #f6effb;\n					--surface: #ffffff;\n					--surface2: #f0e4fb;\n					--surface3: #e7d4f8;\n					--border: #cfafea;\n					--text: #2d1245;\n					--muted: #6f5b85;\n					--guardian: #8b3fd1;\n					--guardian-bg: #f1e3fb;\n					--cim: #660099;\n					--cim-bg: #eeddfb;\n					--postgres: #7a57b3;\n					--postgres-bg: #eee3fb;\n					--autopilot: #e33d8d;\n					--autopilot-bg: #fbe1ef;\n					--saga: #9a4bb7;\n					--saga-bg: #f4e2fb;\n					--kafka: #b05ae0;\n					--kafka-bg: #f3e5fb;\n					--finish: #7a57b3;\n					--finish-bg: #eee3fb;\n					--bdi: #8b3fd1;\n					--bdi-bg: #f1e3fb;\n					--preroteamento: #5d63b5;\n					--preroteamento-bg: #e7e9fb;\n					--wde: #b03f86;\n					--wde-bg: #f9e2ef;\n					--canal: #8b3fd1;\n					--canal-bg: #f1e3fb;\n					--method-post: #7a57b3;\n					--method-get: #660099;\n					--code-bg: #fbf7ff;\n					--code-border: #dcc3f2;\n					--code-text: #31174d;\n					--code-key: #7a3fc0;\n					--code-str: #58426d;\n					--code-num: #9a4bb7;\n					--code-bool: #e33d8d;\n					--code-null: #89759f;\n					--journey-bg: linear-gradient(135deg, rgba(102, 0, 153, 0.08), rgba(227, 61, 141, 0.06));\n					--journey-border: rgba(102, 0, 153, 0.18);\n					--c-blue: #8b3fd1;\n					--c-blue-bg: #f1e3fb;\n					--c-purple: #660099;\n					--c-purple-bg: #eeddfb;\n					--c-green: #7a57b3;\n					--c-green-bg: #eee3fb;\n					--c-yellow: #b05ae0;\n					--c-yellow-bg: #f3e5fb;\n					--c-red: #e33d8d;\n					--c-red-bg: #fbe1ef;\n					--c-orange: #9a4bb7;\n					--c-orange-bg: #f4e2fb;\n					--c-teal: #5d63b5;\n					--c-teal-bg: #e7e9fb;\n					--c-pink: #b03f86;\n					--c-pink-bg: #f9e2ef;\n				}\n				body { background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh; }\n				.page-header { text-align: left; padding: 24px 24px 18px; border-bottom: 1px solid var(--border); background: var(--surface); }\n				.page-header h1 { font-size: clamp(1.9rem, 3.2vw, 2.7rem); font-weight: 700; line-height: 1.15; }\n				.page-header p { margin-top: 8px; color: var(--muted); font-size: 0.95rem; }\n				.page-header-description { margin: 12px 0 0; max-width: 760px; color: var(--muted); font-size: 0.98rem; line-height: 1.6; }\n				.page-header-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; max-width: 1160px; margin: 0 auto; }\n				.endpoint-pill { font-size: 0.7rem; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 7px; font-family: "Courier New", monospace; }\n				.theme-toggle { flex-shrink: 0; margin-top: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--muted); font-size: 0.72rem; font-family: inherit; font-weight: 600; padding: 5px 14px; cursor: pointer; white-space: nowrap; }\n				.actors-wrapper { border-bottom: 1px solid var(--border); padding: 12px 24px 14px; background: var(--surface2); }\n				.actors-header { display: flex; align-items: center; gap: 10px; max-width: 1160px; margin: 0 auto 10px; }\n				.actors-header-title { font-size: clamp(1.02rem, 1.65vw, 1.36rem); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }\n				.actors-header-line { flex: 1; height: 1px; background: var(--border); }\n				.actors { display: flex; flex-direction: column; gap: 5px; max-width: 1160px; margin: 0 auto; }\n				.actors-row { display: flex; align-items: center; gap: 12px; min-height: 30px; }\n				.actors-row-label { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; white-space: nowrap; min-width: 118px; text-align: center; flex-shrink: 0; }\n				.actors-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }\n				.actor-chip { display: flex; align-items: center; gap: 6px; padding: 4px 13px; border-radius: 99px; font-weight: 600; font-size: 0.7rem; letter-spacing: 0.04em; border: 1.5px solid transparent; }\n				.actor-chip .dot { width: 8px; height: 8px; border-radius: 50%; }\n				.chip-color-blue { background: var(--c-blue-bg); border-color: var(--c-blue); color: var(--c-blue); }\n				.chip-color-blue .dot { background: var(--c-blue); }\n				.chip-color-purple { background: var(--c-purple-bg); border-color: var(--c-purple); color: var(--c-purple); }\n				.chip-color-purple .dot { background: var(--c-purple); }\n				.chip-color-green { background: var(--c-green-bg); border-color: var(--c-green); color: var(--c-green); }\n				.chip-color-green .dot { background: var(--c-green); }\n				.chip-color-yellow { background: var(--c-yellow-bg); border-color: var(--c-yellow); color: var(--c-yellow); }\n				.chip-color-yellow .dot { background: var(--c-yellow); }\n				.chip-color-red { background: var(--c-red-bg); border-color: var(--c-red); color: var(--c-red); }\n				.chip-color-red .dot { background: var(--c-red); }\n				.chip-color-orange { background: var(--c-orange-bg); border-color: var(--c-orange); color: var(--c-orange); }\n				.chip-color-orange .dot { background: var(--c-orange); }\n				.chip-color-teal { background: var(--c-teal-bg); border-color: var(--c-teal); color: var(--c-teal); }\n				.chip-color-teal .dot { background: var(--c-teal); }\n				.chip-color-pink { background: var(--c-pink-bg); border-color: var(--c-pink); color: var(--c-pink); }\n				.chip-color-pink .dot { background: var(--c-pink); }\n				.tabs-nav { display: flex; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--surface); padding: 0 12px; gap: 2px; }\n				.tab-btn { padding: 12px 16px; background: none; border: none; color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; }\n				.tab-btn.active { color: var(--text); border-bottom-color: var(--cim); }\n				.tab-pill { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 99px; font-size: 0.62rem; font-weight: 700; vertical-align: middle; }\n				.pill-blue { background: var(--guardian-bg); color: var(--guardian); border: 1px solid var(--guardian); }\n				.pill-yellow { background: var(--autopilot-bg); color: var(--autopilot); border: 1px solid var(--autopilot); }\n				.pill-red { background: var(--saga-bg); color: var(--saga); border: 1px solid var(--saga); }\n				.pill-orange { background: var(--kafka-bg); color: var(--kafka); border: 1px solid var(--kafka); }\n				.pill-purple { background: var(--cim-bg); color: var(--cim); border: 1px solid var(--cim); }\n				.tab-content { display: none; padding: 24px 20px 80px; max-width: 1200px; margin: 0 auto; }\n				.tab-content.active { display: block; }\n				.phase { display: flex; align-items: center; gap: 10px; margin: 28px 0 14px; }\n				.phase-label { white-space: nowrap; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 10px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }\n				.phase-line { flex: 1; height: 1px; background: var(--border); }\n				.step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 7px; overflow: hidden; }\n				.step-header { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }\n				.step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; color: var(--muted); flex-shrink: 0; }\n				.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid transparent; }\n				.badge-guardian { background: var(--guardian-bg); border-color: var(--guardian); color: var(--guardian); }\n				.badge-cim { background: var(--cim-bg); border-color: var(--cim); color: var(--cim); }\n				.badge-postgres { background: var(--postgres-bg); border-color: var(--postgres); color: var(--postgres); }\n				.badge-autopilot { background: var(--autopilot-bg); border-color: var(--autopilot); color: var(--autopilot); }\n				.badge-saga { background: var(--saga-bg); border-color: var(--saga); color: var(--saga); }\n				.badge-kafka { background: var(--kafka-bg); border-color: var(--kafka); color: var(--kafka); }\n				.badge-finish { background: var(--finish-bg); border-color: var(--finish); color: var(--finish); }\n				.badge-bdi { background: var(--bdi-bg); border-color: var(--bdi); color: var(--bdi); }\n				.badge-preroteamento { background: var(--preroteamento-bg); border-color: var(--preroteamento); color: var(--preroteamento); }\n				.badge-wde { background: var(--wde-bg); border-color: var(--wde); color: var(--wde); }\n				.badge-canal { background: var(--canal-bg); border-color: var(--canal); color: var(--canal); }\n				.arrow-icon { color: var(--muted); font-size: 0.88rem; }\n				.method { display: inline-block; padding: 1px 7px; border-radius: 5px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em; font-family: "Courier New", monospace; }\n				.method-post, .method-201 { background: var(--postgres-bg); color: var(--method-post); border: 1px solid var(--postgres); }\n				.method-get, .method-200 { background: var(--guardian-bg); color: var(--method-get); border: 1px solid var(--guardian); }\n				.endpoint { font-family: "Courier New", monospace; font-size: 0.72rem; color: var(--text); background: var(--surface2); padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border); }\n				.step-desc { font-size: 0.72rem; color: var(--muted); margin-left: auto; }\n				.journey-banner { margin: 8px 0 18px; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--journey-border); background: var(--journey-bg); }\n				.journey-kicker { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }\n				.journey-title { font-size: 1rem; font-weight: 700; color: var(--text); }\n				.step-body { padding: 12px 14px; display: flex; gap: 12px; flex-wrap: wrap; }\n				.payload-block { flex: 1; min-width: 250px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }\n				.payload-summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }\n				.payload-summary::-webkit-details-marker { display: none; }\n				.payload-summary::after { content: "Expandir JSON"; margin-left: auto; font-size: 0.66rem; font-weight: 600; color: var(--muted); }\n				.payload-block[open] .payload-summary::after { content: "Recolher JSON"; }\n				.payload-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); }\n				.payload-key { font-size: 0.68rem; color: var(--muted); font-family: "Courier New", monospace; }\n				.payload-body { padding: 0 12px 12px; }\n				.note-line { font-size: 0.7rem; color: var(--muted); margin-top: 8px; }\n				pre[data-key] { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 8px; padding: 11px 13px; font-family: "Courier New", monospace; font-size: 0.71rem; line-height: 1.58; color: var(--code-text); overflow-x: auto; white-space: pre; }\n				.json-key { color: var(--code-key); }\n				.json-str { color: var(--code-str); }\n				.json-num { color: var(--code-num); }\n				.json-bool { color: var(--code-bool); }\n				.json-null { color: var(--code-null); }\n				.db-block { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; }\n				.db-icon { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; margin-top: 2px; padding: 5px 6px; border-radius: 6px; background: var(--postgres-bg); color: var(--postgres); border: 1px solid var(--postgres); }\n				.db-info h4 { font-size: 0.78rem; font-weight: 600; color: var(--postgres); margin-bottom: 3px; }\n				.db-info p { font-size: 0.72rem; color: var(--muted); }\n				.db-table-pill { display: inline-block; margin-top: 4px; background: var(--postgres-bg); color: var(--postgres); border: 1px solid var(--postgres); border-radius: 5px; font-family: "Courier New", monospace; font-size: 0.66rem; padding: 1px 7px; font-weight: 600; }\n				.connector { display: flex; justify-content: center; margin: 2px 0; color: var(--border); font-size: 1.05rem; }\n				.alert { display: flex; align-items: flex-start; gap: 9px; padding: 10px 14px; border-radius: var(--radius); margin: 8px 0; font-size: 0.76rem; }\n				.alert-icon { font-size: 0.75rem; font-weight: 700; line-height: 1; flex-shrink: 0; margin-top: 2px; width: 16px; text-align: center; }\n				.alert-warn { background: var(--kafka-bg); border: 1px solid var(--kafka); color: var(--kafka); }\n				.alert-info { background: var(--cim-bg); border: 1px solid var(--cim); color: var(--cim); }\n				.alert-inline { margin-top: 10px; padding: 7px 10px; font-size: 0.7rem; }\n				.timer-block { display: flex; align-items: center; gap: 9px; padding: 9px 14px; background: var(--saga-bg); border: 1px solid var(--saga); border-radius: var(--radius); margin: 6px 0; font-size: 0.76rem; color: var(--saga); }\n				.timer-icon { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 6px; border: 1px solid var(--saga); border-radius: 6px; line-height: 1; }\n				.timer-inline { margin-top: 10px; padding: 7px 10px; font-size: 0.7rem; }\n				.branches-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }\n				.branch-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }\n				.branch-card-header { padding: 9px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }\n				.branch-num { width: 19px; height: 19px; border-radius: 50%; background: var(--saga-bg); border: 1px solid var(--saga); color: var(--saga); font-size: 0.63rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }\n				.branch-title { font-size: 0.74rem; font-weight: 700; color: var(--text); }\n				.branch-body { padding: 11px 12px; }\n				.ref-search-bar, .gloss-search-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }\n				.ref-search-bar input, .gloss-search-bar input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; color: var(--text); font-size: 0.82rem; outline: none; }\n				.ref-group, .gloss-group { margin-bottom: 32px; }\n				.ref-group-title, .gloss-group-title { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 3px 10px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); display: inline-block; margin-bottom: 14px; }\n				.ref-entry, .gloss-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }\n				.ref-header, .gloss-card-header { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }\n				.ref-title { font-size: 0.85rem; font-weight: 700; color: var(--text); min-width: 180px; }\n				.ref-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-left: auto; }\n				.ref-tag { font-size: 0.64rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; border: 1px solid transparent; }\n				.ref-tag-method { background: rgba(63, 185, 80, 0.15); color: var(--method-post); border-color: rgba(63, 185, 80, 0.3); }\n				.ref-tag-get { background: rgba(88, 166, 255, 0.15); color: var(--method-get); border-color: rgba(88, 166, 255, 0.3); }\n				.ref-tag-journey { background: var(--surface2); color: var(--muted); border-color: var(--border); }\n				.ref-body, .gloss-body { padding: 12px 14px; }\n				.ref-desc, .gloss-def { font-size: 0.76rem; color: var(--muted); line-height: 1.55; }\n				.ref-entry.hidden, .gloss-card.hidden { display: none; }\n				.gloss-term { font-size: 0.88rem; font-weight: 700; color: var(--text); font-family: "Courier New", monospace; }\n				.gloss-category { margin-left: auto; font-size: 0.63rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--cim-bg); color: var(--cim); border: 1px solid var(--cim); }\n				@media (max-width: 780px) { .branches-2 { grid-template-columns: 1fr; } }\n			';
+				var actorPaletteIndex = 0;
+				var lastBuild = {
+					fragment: "",
+					html: "",
+					fileName: "wiki-doc.html",
+				};
+				var panelButtons = Array.prototype.slice.call(
+					document.querySelectorAll(".builder-nav-btn"),
+				);
+				var panels = {
+					guide: document.getElementById("panel-guide"),
+					operate: document.getElementById("panel-operate"),
+					preview: document.getElementById("panel-preview"),
+				};
+				var editor = document.getElementById("configEditor");
+				var editorHighlight =
+					document.getElementById("editorHighlight");
+				var editorStatus = document.getElementById("editorStatus");
+				var previewStatus = document.getElementById("previewStatus");
+				var previewMeta = document.getElementById("previewMeta");
+				var previewFrame = document.getElementById("previewFrame");
+				var configFileInput =
+					document.getElementById("configFileInput");
+				function showPanel(name) {
+					document
+						.querySelectorAll(".builder-nav-btn")
+						.forEach(function (btn) {
+							if (btn.getAttribute("data-panel") === name) {
+								btn.classList.add("active");
+							} else {
+								btn.classList.remove("active");
+							}
+						});
+					["guide", "operate", "preview"].forEach(function (key) {
+						var el = document.getElementById("panel-" + key);
+						if (!el) return;
+						if (key === name) {
+							el.classList.add("active");
+						} else {
+							el.classList.remove("active");
+						}
+					});
+				}
+				function setStatus(target, text, kind) {
+					target.textContent = text;
+					target.classList.remove("error", "success");
+					if (kind) target.classList.add(kind);
+				}
+				function toggleBuilderTheme() {
+					var root = document.documentElement;
+					var label = document.getElementById("builderThemeToggle");
+					var isLight = root.getAttribute("data-theme") === "light";
+					if (isLight) {
+						root.removeAttribute("data-theme");
+						label.textContent = "Tema: escuro";
+						localStorage.setItem("cim-wiki-builder-theme", "dark");
+					} else {
+						root.setAttribute("data-theme", "light");
+						label.textContent = "Tema: claro";
+						localStorage.setItem("cim-wiki-builder-theme", "light");
+					}
+				}
+				function loadSavedTheme() {
+					try {
+						if (
+							localStorage.getItem("cim-wiki-builder-theme") ===
+							"light"
+						) {
+							document.documentElement.setAttribute(
+								"data-theme",
+								"light",
+							);
+							document.getElementById(
+								"builderThemeToggle",
+							).textContent = "Tema: claro";
+						}
+					} catch (err) {}
+				}
+				function escapeHtml(str) {
+					return String(str)
+						.replace(/&/g, "&amp;")
+						.replace(/</g, "&lt;")
+						.replace(/>/g, "&gt;");
+				}
+				function foldBlockScalar(lines, style) {
+					var normalized = lines.slice();
+					while (normalized.length > 0 && normalized[0].trim() === "")
+						normalized.shift();
+					while (
+						normalized.length > 0 &&
+						normalized[normalized.length - 1].trim() === ""
+					)
+						normalized.pop();
+					if (normalized.length === 0) return "";
+					if (style === "|") {
+						return normalized.join("\n").trim();
+					}
+					var paragraphs = [];
+					var current = [];
+					normalized.forEach(function (line) {
+						if (line.trim() === "") {
+							if (current.length > 0) {
+								paragraphs.push(current.join(" ").trim());
+								current = [];
+							}
+							return;
+						}
+						current.push(line.trim());
+					});
+					if (current.length > 0) {
+						paragraphs.push(current.join(" ").trim());
+					}
+					return paragraphs.join("\n\n").trim();
+				}
+				function readIndentedBlock(lines, startIndex, style) {
+					var content = [];
+					var i = startIndex + 1;
+					while (i < lines.length) {
+						var raw = lines[i];
+						var trimmed = raw.trimEnd();
+						if (trimmed === "") {
+							content.push("");
+							i++;
+							continue;
+						}
+						if (/^\s+/.test(raw)) {
+							content.push(raw.replace(/^\s{1,2}/, ""));
+							i++;
+							continue;
+						}
+						break;
+					}
+					return {
+						value: foldBlockScalar(content, style),
+						endIndex: i - 1,
+					};
+				}
+				function highlightJsonSnippet(text) {
+					return escapeHtml(text).replace(
+						/("(?:\\u[0-9a-fA-F]{4}|\\[^u]|[^\\"])*"(?:\s*:)?|\btrue\b|\bfalse\b|\bnull\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+						function (match) {
+							var cls = "md-json-num";
+							if (/^"/.test(match))
+								cls = /:$/.test(match)
+									? "md-json-key"
+									: "md-json-str";
+							else if (match === "true" || match === "false")
+								cls = "md-json-bool";
+							else if (match === "null") cls = "md-json-null";
+							return (
+								'<span class="' + cls + '">' + match + "</span>"
+							);
+						},
+					);
+				}
+				function highlightInlineMarkdown(text) {
+					var escaped = escapeHtml(text);
+					var tokens = [];
+					function stash(html) {
+						var marker = "@@MDTOKEN" + tokens.length + "@@";
+						tokens.push(html);
+						return marker;
+					}
+					escaped = escaped.replace(
+						/`([^`]+)`/g,
+						function (_, content) {
+							return stash(
+								'<span class="md-inline-code">' +
+									content +
+									"</span>",
+							);
+						},
+					);
+					escaped = escaped.replace(
+						/\*\*([^*]+)\*\*/g,
+						function (_, content) {
+							return stash(
+								'<span class="md-strong">' +
+									content +
+									"</span>",
+							);
+						},
+					);
+					return escaped.replace(
+						/@@MDTOKEN(\d+)@@/g,
+						function (_, index) {
+							return tokens[Number(index)] || "";
+						},
+					);
+				}
+				function highlightMarkdownLine(line) {
+					if (!line) return "";
+					var headingMatch = line.match(/^(\s*)(#{1,3})\s+(.*)$/);
+					if (headingMatch) {
+						var headingClass =
+							"md-h" + Math.min(headingMatch[2].length, 3);
+						return (
+							escapeHtml(headingMatch[1]) +
+							'<span class="' +
+							headingClass +
+							'">' +
+							escapeHtml(
+								headingMatch[2] + " " + headingMatch[3],
+							) +
+							"</span>"
+						);
+					}
+					var quoteKvMatch = line.match(/^(\s*)(>\s*)([^:]+:)(.*)$/);
+					if (quoteKvMatch) {
+						return (
+							escapeHtml(quoteKvMatch[1]) +
+							'<span class="md-quote-marker">' +
+							escapeHtml(quoteKvMatch[2]) +
+							'</span><span class="md-key">' +
+							escapeHtml(quoteKvMatch[3]) +
+							'</span><span class="md-text">' +
+							highlightInlineMarkdown(quoteKvMatch[4]) +
+							"</span>"
+						);
+					}
+					var quoteMatch = line.match(/^(\s*)(>\s*)(.*)$/);
+					if (quoteMatch) {
+						return (
+							escapeHtml(quoteMatch[1]) +
+							'<span class="md-quote-marker">' +
+							escapeHtml(quoteMatch[2]) +
+							'</span><span class="md-text">' +
+							highlightInlineMarkdown(quoteMatch[3]) +
+							"</span>"
+						);
+					}
+					var listMatch = line.match(/^(\s*)(-\s+)(.*)$/);
+					if (listMatch) {
+						return (
+							escapeHtml(listMatch[1]) +
+							'<span class="md-list-marker">' +
+							escapeHtml(listMatch[2]) +
+							'</span><span class="md-text">' +
+							highlightInlineMarkdown(listMatch[3]) +
+							"</span>"
+						);
+					}
+					var keyValueMatch = line.match(/^(\s*)([^:#][^:]*:)(.*)$/);
+					if (keyValueMatch) {
+						return (
+							escapeHtml(keyValueMatch[1]) +
+							'<span class="md-key">' +
+							escapeHtml(keyValueMatch[2]) +
+							'</span><span class="md-text">' +
+							highlightInlineMarkdown(keyValueMatch[3]) +
+							"</span>"
+						);
+					}
+					return (
+						'<span class="md-text">' +
+						highlightInlineMarkdown(line) +
+						"</span>"
+					);
+				}
+				function highlightMarkdown(text) {
+					var lines = String(text || "")
+						.replace(/\r\n/g, "\n")
+						.split("\n");
+					var inFence = false;
+					var fenceLang = "";
+					return lines
+						.map(function (line) {
+							var fenceMatch = line.match(
+								/^(\s*)```([a-zA-Z0-9_-]*)\s*$/,
+							);
+							if (fenceMatch) {
+								if (!inFence) {
+									inFence = true;
+									fenceLang = (
+										fenceMatch[2] || ""
+									).toLowerCase();
+								} else {
+									inFence = false;
+									fenceLang = "";
+								}
+								return (
+									escapeHtml(fenceMatch[1]) +
+									'<span class="md-fence">' +
+									escapeHtml(line.trim()) +
+									"</span>"
+								);
+							}
+							if (
+								inFence &&
+								["json", "jsonc"].indexOf(fenceLang) >= 0
+							) {
+								return highlightJsonSnippet(line);
+							}
+							return highlightMarkdownLine(line);
+						})
+						.join("\n");
+				}
+				function applyGuideHighlight() {
+					Array.prototype.slice
+						.call(document.querySelectorAll(".guide-card pre"))
+						.forEach(function (pre) {
+							pre.innerHTML = highlightMarkdown(pre.textContent);
+						});
+				}
+				function syncEditorScroll() {
+					editorHighlight.scrollTop = editor.scrollTop;
+					editorHighlight.scrollLeft = editor.scrollLeft;
+				}
+				function updateEditorHighlight() {
+					editorHighlight.innerHTML =
+						highlightMarkdown(editor.value || "") + "\n";
+					syncEditorScroll();
+				}
+				function stripJsonc(text) {
+					var result = "";
+					var inString = false;
+					var i = 0;
+					while (i < text.length) {
+						var ch = text[i];
+						if (ch === '"' && text[i - 1] !== "\\") {
+							inString = !inString;
+							result += ch;
+							i++;
+							continue;
+						}
+						if (!inString && ch === "/" && text[i + 1] === "/") {
+							while (i < text.length && text[i] !== "\n") i++;
+							continue;
+						}
+						result += ch;
+						i++;
+					}
+					return result.replace(/,(\s*[}\]])/g, "$1");
+				}
+				function parseJsonLike(text, context) {
+					try {
+						return JSON.parse(stripJsonc(text));
+					} catch (err) {
+						throw new Error(context + ": " + err.message);
+					}
+				}
+				function normalizeDisclosureState(value) {
+					if (value === void 0 || value === null) return "closed";
+					var normalized = String(value).trim().toLowerCase();
+					if (
+						[
+							"open",
+							"opened",
+							"expanded",
+							"expandido",
+							"aberto",
+							"true",
+							"yes",
+							"1",
+						].indexOf(normalized) >= 0
+					) {
+						return "open";
+					}
+					return "closed";
+				}
+				function assignPayloadAttr(items, attr, value) {
+					for (var j = items.length - 1; j >= 0; j--) {
+						if (items[j].type !== "payload") continue;
+						if (attr === "label") items[j].label = value;
+						if (attr === "state")
+							items[j].state = normalizeDisclosureState(value);
+						return true;
+					}
+					return false;
+				}
+				function normalizeSectionName(name) {
+					return String(name || "")
+						.normalize("NFD")
+						.replace(/[\u0300-\u036f]/g, "")
+						.toLowerCase()
+						.trim();
+				}
+				function isSectionAlias(name, aliases) {
+					return aliases.indexOf(normalizeSectionName(name)) >= 0;
+				}
+				function splitTopLevelSections(text) {
+					var sections = [];
+					var lines = text.split("\n");
+					var current = null;
+					var inFence = false;
+					lines.forEach(function (rawLine) {
+						var line = rawLine.trimEnd();
+						if (/^```/.test(line)) {
+							if (current) current.lines.push(rawLine);
+							inFence = !inFence;
+							return;
+						}
+						if (!inFence && /^# [^#]/.test(line)) {
+							current = {
+								heading: line.replace(/^# /, "").trim(),
+								lines: [],
+							};
+							sections.push(current);
+							return;
+						}
+						if (current) current.lines.push(rawLine);
+					});
+					return sections;
+				}
+				function parseSectionBody(lines) {
+					var section = { _attrs: {}, _subs: [] };
+					var sub = null;
+					for (var i = 0; i < lines.length; i++) {
+						var raw = lines[i];
+						var line = raw.trimEnd();
+						if (/^## /.test(line)) {
+							sub = {
+								name: line.replace(/^## /, "").trim(),
+								_attrs: {},
+								_items: [],
+								_code_blocks: [],
+							};
+							section._subs.push(sub);
+							continue;
+						}
+						if (/^```/.test(line) && sub) {
+							var lang = (
+								line.replace(/^```/, "").trim() || ""
+							).toLowerCase();
+							var contentLines = [];
+							i++;
+							while (
+								i < lines.length &&
+								!/^```/.test(lines[i].trimEnd())
+							) {
+								contentLines.push(lines[i]);
+								i++;
+							}
+							sub._code_blocks.push({
+								lang: lang,
+								content: contentLines.join("\n").trim(),
+							});
+							continue;
+						}
+						if (/^#{3,}/.test(line)) continue;
+						if (/^> /.test(line)) {
+							var content = line.replace(/^> /, "");
+							var colonIndex = content.indexOf(":");
+							if (colonIndex === -1) continue;
+							var key = content.slice(0, colonIndex).trim();
+							var rawValue = content.slice(colonIndex + 1).trim();
+							var target = sub || section;
+							if (rawValue === ">" || rawValue === "|") {
+								var block = readIndentedBlock(
+									lines,
+									i,
+									rawValue,
+								);
+								target._attrs[key] = block.value;
+								i = block.endIndex;
+							} else {
+								target._attrs[key] = rawValue;
+							}
+							continue;
+						}
+						if (/^- /.test(line) && sub) {
+							var itemContent = line.replace(/^- /, "").trim();
+							var match = itemContent.match(
+								/^(.+?)\s*\[([^\]]+)\]$/,
+							);
+							var itemName = itemContent;
+							var itemAttrs = {};
+							if (match) {
+								itemName = match[1].trim();
+								match[2].split(",").forEach(function (pair) {
+									var kv = pair.split(":");
+									itemAttrs[kv[0].trim()] = kv
+										.slice(1)
+										.join(":")
+										.trim();
+								});
+							}
+							sub._items.push({
+								name: itemName,
+								_attrs: itemAttrs,
+							});
+							continue;
+						}
+						if (/^\s*[^:#][^:]*:/.test(line) && sub) {
+							var colonIndexSub = line.indexOf(":");
+							var subKey = line.slice(0, colonIndexSub).trim();
+							var subValue = line.slice(colonIndexSub + 1).trim();
+							if (subValue === ">" || subValue === "|") {
+								var subBlock = readIndentedBlock(
+									lines,
+									i,
+									subValue,
+								);
+								sub._attrs[subKey] = subBlock.value;
+								i = subBlock.endIndex;
+							} else {
+								sub._attrs[subKey] = subValue;
+							}
+							continue;
+						}
+						if (/^\s*[^:#][^:]*:/.test(line) && !sub) {
+							var colonIndexRoot = line.indexOf(":");
+							var rootKey = line.slice(0, colonIndexRoot).trim();
+							var rootValue = line
+								.slice(colonIndexRoot + 1)
+								.trim();
+							if (rootValue === ">" || rootValue === "|") {
+								var rootBlock = readIndentedBlock(
+									lines,
+									i,
+									rootValue,
+								);
+								section._attrs[rootKey] = rootBlock.value;
+								i = rootBlock.endIndex;
+							} else {
+								section._attrs[rootKey] = rootValue;
+							}
+						}
+					}
+					return section;
+				}
+				function normalizeTabBody(text) {
+					var bodyAttrKeys = {
+						desc: true,
+						payload: true,
+						payload_label: true,
+						payload_state: true,
+						payload_open: true,
+						db: true,
+						db_title: true,
+						db_note: true,
+						note: true,
+						info: true,
+						warn: true,
+						timer: true,
+						method: true,
+						method_style: true,
+						endpoint: true,
+						journey: true,
+						search_hint: true,
+						mode: true,
+						autoload: true,
+					};
+					return text
+						.split("\n")
+						.map(function (rawLine) {
+							var line = rawLine.trimEnd();
+							if (/^\s*(jornada|journey):\s*/i.test(line)) {
+								return (
+									"# " +
+									line
+										.replace(
+											/^\s*(jornada|journey):\s*/i,
+											"",
+										)
+										.trim()
+								);
+							}
+							if (/^### /.test(line)) {
+								return line.replace(/^### /, "## ");
+							}
+							if (/^#### /.test(line)) {
+								return line.replace(/^#### /, "### ");
+							}
+							var attrMatch = line.match(/^([^:#][^:]*):(.*)$/);
+							if (attrMatch) {
+								var key = attrMatch[1].trim().toLowerCase();
+								if (bodyAttrKeys[key]) {
+									return (
+										"> " +
+										attrMatch[1].trim() +
+										":" +
+										attrMatch[2]
+									);
+								}
+							}
+							return line;
+						})
+						.join("\n")
+						.trim();
+				}
+				function parseTabsSection(lines) {
+					var tabs = [];
+					for (var i = 0; i < lines.length; i++) {
+						var line = lines[i].trimEnd();
+						if (!/^## /.test(line)) continue;
+						var tab = {
+							name: line.replace(/^## /, "").trim(),
+							_attrs: {},
+							_code_blocks: [],
+							_body_lines: [],
+						};
+						i++;
+						while (i < lines.length) {
+							var raw = lines[i];
+							var current = raw.trimEnd();
+							if (/^## /.test(current)) {
+								i--;
+								break;
+							}
+							if (
+								tab._body_lines.length === 0 &&
+								current.trim() === ""
+							) {
+								i++;
+								continue;
+							}
+							if (/^```/.test(current)) {
+								var lang = (
+									current.replace(/^```/, "").trim() || ""
+								).toLowerCase();
+								var contentLines = [];
+								i++;
+								while (
+									i < lines.length &&
+									!/^```/.test(lines[i].trimEnd())
+								) {
+									contentLines.push(lines[i]);
+									i++;
+								}
+								tab._code_blocks.push({
+									lang: lang,
+									content: contentLines.join("\n").trim(),
+								});
+								i++;
+								continue;
+							}
+							if (
+								tab._body_lines.length === 0 &&
+								/^> /.test(current)
+							) {
+								var content = current.replace(/^> /, "");
+								var colonIndex = content.indexOf(":");
+								if (colonIndex !== -1) {
+									var key = content
+										.slice(0, colonIndex)
+										.trim();
+									var rawValue = content
+										.slice(colonIndex + 1)
+										.trim();
+									if (rawValue === ">" || rawValue === "|") {
+										var block = readIndentedBlock(
+											lines,
+											i,
+											rawValue,
+										);
+										tab._attrs[key] = block.value;
+										i = block.endIndex;
+									} else {
+										tab._attrs[key] = rawValue;
+									}
+									i++;
+									continue;
+								}
+							}
+							if (
+								tab._body_lines.length === 0 &&
+								/^\s*[^:#][^:]*:/.test(current)
+							) {
+								var attrIndex = current.indexOf(":");
+								var attrKey = current
+									.slice(0, attrIndex)
+									.trim();
+								var attrValue = current
+									.slice(attrIndex + 1)
+									.trim();
+								if (attrValue === ">" || attrValue === "|") {
+									var attrBlock = readIndentedBlock(
+										lines,
+										i,
+										attrValue,
+									);
+									tab._attrs[attrKey] = attrBlock.value;
+									i = attrBlock.endIndex;
+								} else {
+									tab._attrs[attrKey] = attrValue;
+								}
+								i++;
+								continue;
+							}
+							tab._body_lines.push(raw);
+							i++;
+						}
+						tabs.push(tab);
+					}
+					return tabs;
+				}
+				function parseConfigMd(text) {
+					var topSections = splitTopLevelSections(text);
+					var tabsSection = topSections.find(function (section) {
+						return isSectionAlias(section.heading, [
+							"tabs",
+							"tab",
+							"abas",
+							"aba",
+						]);
+					});
+					var payloadsSection = topSections.find(function (section) {
+						return isSectionAlias(section.heading, [
+							"payloads",
+							"payload",
+						]);
+					});
+					var glossarySection = topSections.find(function (section) {
+						return isSectionAlias(section.heading, [
+							"glossario",
+							"glossary",
+						]);
+					});
+					var structuralSections = topSections.filter(
+						function (section) {
+							return !isSectionAlias(section.heading, [
+								"tabs",
+								"tab",
+								"abas",
+								"aba",
+								"payloads",
+								"payload",
+								"glossario",
+								"glossary",
+							]);
+						},
+					);
+					var explicitHeader = structuralSections.find(
+						function (section) {
+							return isSectionAlias(section.heading, [
+								"meta",
+								"header",
+								"cabecalho",
+							]);
+						},
+					);
+					var headerSection =
+						explicitHeader || structuralSections[0] || null;
+					var actorsSection =
+						structuralSections.find(function (section) {
+							return section !== headerSection;
+						}) || null;
+					var meta = parseSectionBody(
+						headerSection ? headerSection.lines : [],
+					);
+					var actorsSec = parseSectionBody(
+						actorsSection ? actorsSection.lines : [],
+					);
+					var tabsSec = parseTabsSection(
+						tabsSection ? tabsSection.lines : [],
+					);
+					var payloadsSec = parseSectionBody(
+						payloadsSection ? payloadsSection.lines : [],
+					);
+					var glossarySec = parseSectionBody(
+						glossarySection ? glossarySection.lines : [],
+					);
+					var headerHeading = headerSection
+						? headerSection.heading
+						: "Header";
+					var actorsHeading = actorsSection
+						? actorsSection.heading
+						: "Sistemas Envolvidos";
+					var titleFromHeading = isSectionAlias(headerHeading, [
+						"meta",
+						"header",
+						"cabecalho",
+					])
+						? ""
+						: headerHeading;
+					return {
+						title: meta._attrs.title || titleFromHeading,
+						service: meta._attrs.service || "",
+						endpoint: meta._attrs.endpoint || "",
+						description: meta._attrs.description || "",
+						actors_title: actorsSec._attrs.section || actorsHeading,
+						actor_groups: actorsSec._subs.map(function (section) {
+							return {
+								label: section.name,
+								actors: section._items.map(function (item) {
+									return Object.assign(
+										{
+											name: item.name,
+											color: item._attrs.color || null,
+										},
+										item._attrs,
+									);
+								}),
+							};
+						}),
+						tabs: tabsSec.map(function (section) {
+							var inlineBlock = (section._code_blocks || []).find(
+								function (block) {
+									return (
+										["", "md", "markdown"].indexOf(
+											(block.lang || "").toLowerCase(),
+										) >= 0
+									);
+								},
+							);
+							var inlineMarkdown =
+								(inlineBlock && inlineBlock.content) ||
+								(section._body_lines &&
+								section._body_lines.length > 0
+									? normalizeTabBody(
+											section._body_lines.join("\n"),
+										)
+									: null);
+							return Object.assign(
+								{
+									label: section.name,
+									description:
+										section._attrs.description || "",
+									pill_color: section._attrs.color || "blue",
+									file: section._attrs.file || null,
+									inline_markdown: inlineMarkdown,
+								},
+								Object.fromEntries(
+									Object.entries(section._attrs).filter(
+										function (entry) {
+											return (
+												[
+													"description",
+													"color",
+													"file",
+												].indexOf(entry[0]) === -1
+											);
+										},
+									),
+								),
+							);
+						}),
+						payload_defs: payloadsSec._subs.map(function (section) {
+							var jsonBlock = (section._code_blocks || []).find(
+								function (block) {
+									return (
+										["", "json", "jsonc"].indexOf(
+											(block.lang || "").toLowerCase(),
+										) >= 0
+									);
+								},
+							);
+							return {
+								key: section.name,
+								file: section._attrs.file || null,
+								pointer: section._attrs.pointer || null,
+								inline_json: jsonBlock
+									? jsonBlock.content
+									: null,
+							};
+						}),
+						glossary_terms: Object.entries(glossarySec._attrs).map(
+							function (entry) {
+								return { term: entry[0], definition: entry[1] };
+							},
+						),
+					};
+				}
+				function resolveInlinePayloads(cfg) {
+					var payloads = {};
+					(cfg.payload_defs || []).forEach(function (def) {
+						if (def.file) {
+							throw new Error(
+								"Este builder n\xE3o suporta payload externo em arquivo: " +
+									def.key,
+							);
+						}
+						if (!def.inline_json || !def.inline_json.trim()) {
+							throw new Error(
+								"Payload sem bloco inline json/jsonc: " +
+									def.key,
+							);
+						}
+						payloads[def.key] = parseJsonLike(
+							def.inline_json,
+							'payload inline "' + def.key + '"',
+						);
+					});
+					return payloads;
+				}
+				function resolveInlineTabs(cfg) {
+					return (cfg.tabs || []).map(function (tab) {
+						if (tab.file) {
+							throw new Error(
+								"Este builder n\xE3o suporta aba externa em arquivo: " +
+									tab.label,
+							);
+						}
+						if (
+							!tab.inline_markdown ||
+							!tab.inline_markdown.trim()
+						) {
+							throw new Error(
+								'A aba "' +
+									tab.label +
+									'" precisa de conte\xFAdo inline no pr\xF3prio config.',
+							);
+						}
+						var excluded = {
+							label: true,
+							description: true,
+							pill_color: true,
+							file: true,
+							inline_markdown: true,
+						};
+						var preludeLines = [];
+						Object.entries(tab || {}).forEach(function (entry) {
+							var key = entry[0];
+							var value = entry[1];
+							if (excluded[key]) return;
+							if (
+								value === void 0 ||
+								value === null ||
+								value === ""
+							)
+								return;
+							var normalized = String(value);
+							if (normalized.indexOf("\n") >= 0) {
+								preludeLines.push("> " + key + ": >");
+								normalized.split("\n").forEach(function (line) {
+									preludeLines.push("  " + line);
+								});
+							} else {
+								preludeLines.push(
+									"> " + key + ": " + normalized,
+								);
+							}
+						});
+						return {
+							label: tab.label,
+							markdown:
+								(preludeLines.length > 0
+									? preludeLines.join("\n") + "\n\n"
+									: "") + tab.inline_markdown,
+						};
+					});
+				}
+				function loadInlineGlossary(cfg) {
+					return {
+						terms: (cfg.glossary_terms || []).map(function (term) {
+							return {
+								term: term.term,
+								definition: term.definition,
+								category: "Gloss\xE1rio",
+								example: null,
+							};
+						}),
+						sourceLabel: "config.md (# Gloss\xE1rio)",
+						instructions:
+							"edite a se\xE7\xE3o <code># Gloss\xE1rio</code> no config antes de exportar.",
+					};
+				}
+				function buildHeaderHtml(cfg) {
+					var description = escapeHtml(cfg.description || "").replace(
+						/\n/g,
+						"<br />",
+					);
+					var descriptionHtml = description
+						? '				<div class="page-header-description">' +
+							description +
+							"</div>\n"
+						: "";
+					return (
+						'	<div class="page-header">\n		<div class="page-header-inner">\n			<div>\n				<h1>' +
+						escapeHtml(cfg.title || "") +
+						"</h1>\n				<p><code>" +
+						escapeHtml(cfg.service || "") +
+						'</code>&nbsp;&middot;&nbsp;<span class="endpoint-pill">' +
+						escapeHtml(cfg.endpoint || "") +
+						"</span></p>\n" +
+						descriptionHtml +
+						'			</div>\n			<button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Alternar entre tema escuro, claro e corp"><span id="themeLabel">Tema: escuro</span></button>\n		</div>\n	</div>'
+					);
+				}
+				function buildActorsHtml(cfg) {
+					actorPaletteIndex = 0;
+					var rows = (cfg.actor_groups || [])
+						.map(function (group) {
+							var chips = (group.actors || [])
+								.map(function (actor) {
+									var color =
+										actor.color ||
+										ACTOR_PALETTE[
+											actorPaletteIndex++ %
+												ACTOR_PALETTE.length
+										];
+									return (
+										'					<div class="actor-chip chip-color-' +
+										color +
+										'"><div class="dot"></div>' +
+										escapeHtml(actor.name) +
+										"</div>"
+									);
+								})
+								.join("\n");
+							return (
+								'			<div class="actors-row">\n				<span class="actors-row-label">' +
+								escapeHtml(group.label) +
+								'</span>\n				<div class="actors-chips">\n' +
+								chips +
+								"\n				</div>\n			</div>"
+							);
+						})
+						.join("\n");
+					return (
+						'	<div class="actors-wrapper">\n		<div class="actors-header">\n			<span class="actors-header-title">' +
+						escapeHtml(cfg.actors_title || "Sistemas Envolvidos") +
+						'</span>\n			<div class="actors-header-line"></div>\n		</div>\n		<div class="actors">\n' +
+						rows +
+						"\n		</div>\n	</div>"
+					);
+				}
+				function buildTabsNavHtml(cfg) {
+					var tabs = cfg.tabs || [];
+					var buttons = tabs
+						.map(function (tab, index) {
+							var n = index + 1;
+							var active = n === 1 ? " active" : "";
+							return (
+								'		<button class="tab-btn' +
+								active +
+								'" onclick="showTab(\'t' +
+								n +
+								"', this)\">" +
+								n +
+								" \xB7 " +
+								escapeHtml(tab.label) +
+								' <span class="tab-pill pill-' +
+								escapeHtml(tab.pill_color || "blue") +
+								'">' +
+								escapeHtml(tab.description || "") +
+								"</span></button>"
+							);
+						})
+						.join("\n");
+					var glossN = tabs.length + 1;
+					var glossBtn =
+						'		<button class="tab-btn" onclick="showTab(\'t' +
+						glossN +
+						"', this)\">" +
+						glossN +
+						' \xB7 Gloss\xE1rio <span class="tab-pill pill-purple">Termos</span></button>';
+					return (
+						'	<div class="tabs-nav">\n' +
+						buttons +
+						"\n" +
+						glossBtn +
+						"\n	</div>"
+					);
+				}
+				function buildGlossaryHtml(terms, meta) {
+					var groups = {};
+					var order = [];
+					terms.forEach(function (term) {
+						if (!groups[term.category]) {
+							groups[term.category] = [];
+							order.push(term.category);
+						}
+						groups[term.category].push(term);
+					});
+					var html =
+						'\n		<div class="alert alert-info" style="margin-bottom:20px"><span class="alert-icon">i</span><div>Dicion\xE1rio de termos do fluxo. Para atualizar um termo, ' +
+						(meta.instructions || "") +
+						'</div></div>\n		<div class="gloss-search-bar"><input type="text" id="gloss-search" placeholder="Buscar termo, defini\xE7\xE3o ou categoria..." oninput="filterGloss(this.value)" /></div>\n';
+					order.forEach(function (category) {
+						html +=
+							'\n		<div class="gloss-group">\n			<div class="gloss-group-title">' +
+							escapeHtml(category) +
+							"</div>\n";
+						groups[category].forEach(function (term) {
+							var searchText = [
+								term.term,
+								term.category,
+								term.definition,
+								term.example || "",
+							]
+								.join(" ")
+								.toLowerCase();
+							html +=
+								'			<div class="gloss-card" data-gloss-search="' +
+								escapeHtml(searchText) +
+								'">\n				<div class="gloss-card-header">\n					<span class="gloss-term">' +
+								escapeHtml(term.term) +
+								'</span>\n					<span class="gloss-category">' +
+								escapeHtml(term.category) +
+								'</span>\n				</div>\n				<div class="gloss-body">\n					<div class="gloss-def">' +
+								escapeHtml(term.definition) +
+								"</div>\n				</div>\n			</div>\n";
+						});
+						html += "		</div>\n";
+					});
+					return html;
+				}
+				function actorBadgeClass(name) {
+					var key = name
+						.toLowerCase()
+						.replace(/\s*\(.*?\)\s*/g, "")
+						.trim();
+					return (
+						ACTOR_BADGE_MAP[key] ||
+						ACTOR_BADGE_MAP[name.toLowerCase()] ||
+						"badge-cim"
+					);
+				}
+				function methodClass(method) {
+					var value = method.toLowerCase();
+					if (value.indexOf("201") === 0) return "method-201";
+					if (value.indexOf("200") === 0) return "method-200";
+					if (value.indexOf("get") === 0) return "method-get";
+					return "method-post";
+				}
+				function badgeHtml(name) {
+					return (
+						'<span class="badge ' +
+						actorBadgeClass(name) +
+						'">' +
+						escapeHtml(name) +
+						"</span>"
+					);
+				}
+				function parseStepHeader(header) {
+					if (/^branch_[ab]:/.test(header))
+						return {
+							type: "branch",
+							label: header.replace(/^branch_[ab]:\s*/, ""),
+						};
+					var parts;
+					if (
+						header.indexOf("\u2190") >= 0 &&
+						header.indexOf("\u2192") === -1
+					) {
+						parts = header
+							.split(/\s*←\s*/)
+							.map(function (part) {
+								return part.trim();
+							})
+							.filter(Boolean)
+							.reverse();
+					} else {
+						parts = header
+							.split(/\s*→\s*/)
+							.map(function (part) {
+								return part.trim();
+							})
+							.filter(Boolean);
+					}
+					var actors = [];
+					var method = null;
+					var endpoint = null;
+					parts.forEach(function (part) {
+						var methodMatch = part.match(
+							/^(POST|GET|PUT|PATCH|DELETE|201 Created|200 OK)\s+(\/\S*)?$/i,
+						);
+						if (methodMatch) {
+							method = methodMatch[1];
+							endpoint = methodMatch[2] || null;
+						} else if (
+							part.match(
+								/^(POST|GET|PUT|PATCH|DELETE|201 Created|200 OK)$/i,
+							)
+						) {
+							method = part;
+						} else {
+							actors.push(part.trim());
+						}
+					});
+					return {
+						type: "step",
+						actors: actors,
+						method: method,
+						endpoint: endpoint,
+					};
+				}
+				function parseDbDescriptor(value) {
+					var parts = value.split("|").map(function (item) {
+						return item.trim();
+					});
+					return {
+						op: parts[0],
+						tables: parts
+							.slice(1)
+							.map(function (part) {
+								return part.replace(/^tabela:\s*/i, "").trim();
+							})
+							.filter(Boolean),
+						title: null,
+						note: null,
+					};
+				}
+				function isDatabaseActor(name) {
+					var normalized = String(name || "")
+						.trim()
+						.toLowerCase();
+					if (!normalized) return false;
+					return (
+						[
+							"postgresql",
+							"postgres",
+							"mysql",
+							"mariadb",
+							"oracle",
+							"mongodb",
+							"mongo",
+							"redis",
+							"dynamodb",
+							"cassandra",
+							"sqlite",
+							"sql server",
+							"database",
+							"db",
+						].indexOf(normalized) >= 0
+					);
+				}
+				function inferDbTitle(item, actors) {
+					if (item.title) return item.title;
+					actors = actors || [];
+					for (var i = actors.length - 1; i >= 0; i--) {
+						if (!isDatabaseActor(actors[i])) {
+							return item.op + " \xB7 " + actors[i];
+						}
+					}
+					return item.op;
+				}
+				function parseTabMd(text) {
+					var lines = text.split("\n");
+					var blocks = [];
+					var i = 0;
+					var tabMode = "flow";
+					var pendingAttrs = {};
+					var pendingSearchHint = null;
+					var inBranches = false;
+					var currentBranch = null;
+					var branchA = null;
+					var branchB = null;
+					var currentRefGroup = null;
+					var currentRefEntry = null;
+					function flushRefEntry() {
+						if (currentRefEntry && currentRefGroup) {
+							currentRefGroup.entries.push(currentRefEntry);
+							currentRefEntry = null;
+						}
+					}
+					function flushRefGroup() {
+						flushRefEntry();
+						if (currentRefGroup) {
+							blocks.push(currentRefGroup);
+							currentRefGroup = null;
+						}
+					}
+					function flushBranches() {
+						if (inBranches) {
+							blocks.push({
+								type: "branches",
+								a: branchA,
+								b: branchB,
+							});
+							inBranches = false;
+							branchA = null;
+							branchB = null;
+							currentBranch = null;
+						}
+					}
+					while (i < lines.length) {
+						var raw = lines[i];
+						var line = raw.trimEnd();
+						i++;
+						if (line.trim() === "") continue;
+						if (/^# [^#]/.test(line)) {
+							flushBranches();
+							flushRefGroup();
+							pendingAttrs = {};
+							pendingSearchHint = null;
+							blocks.push({
+								type: "journey",
+								label: line.replace(/^# /, "").trim(),
+							});
+							continue;
+						}
+						if (/^## /.test(line)) {
+							flushBranches();
+							var label = line.replace(/^## /, "").trim();
+							if (tabMode === "reference") {
+								flushRefGroup();
+								currentRefGroup = {
+									type: "ref_group",
+									label: label,
+									search_hint: pendingSearchHint || "",
+									entries: [],
+								};
+								pendingSearchHint = null;
+								pendingAttrs = {};
+							} else {
+								blocks.push({ type: "phase", label: label });
+							}
+							continue;
+						}
+						if (/^### /.test(line)) {
+							var header = line.replace(/^### /, "").trim();
+							if (/^branch_a:/.test(header)) {
+								if (!inBranches) {
+									inBranches = true;
+									branchA = {
+										label: header.replace(
+											/^branch_a:\s*/,
+											"",
+										),
+										items: [],
+									};
+									branchB = { label: "", items: [] };
+									currentBranch = "a";
+								}
+								pendingAttrs = {};
+								continue;
+							}
+							if (/^branch_b:/.test(header)) {
+								if (inBranches) {
+									branchB.label = header.replace(
+										/^branch_b:\s*/,
+										"",
+									);
+									currentBranch = "b";
+								}
+								pendingAttrs = {};
+								continue;
+							}
+							if (inBranches) continue;
+							if (currentRefGroup) {
+								flushRefEntry();
+								currentRefEntry = {
+									title: header,
+									method: pendingAttrs.method || null,
+									method_style:
+										pendingAttrs.method_style || null,
+									journeys: pendingAttrs.journey
+										? pendingAttrs.journey
+												.split("|")
+												.map(function (item) {
+													return item.trim();
+												})
+										: [],
+									desc: pendingAttrs.desc || "",
+									payload: pendingAttrs.payload || null,
+									payload_state: normalizeDisclosureState(
+										pendingAttrs.payload_state ||
+											pendingAttrs.payload_open,
+									),
+									search_hint:
+										pendingAttrs.search_hint ||
+										pendingSearchHint ||
+										"",
+								};
+								pendingAttrs = {};
+								pendingSearchHint = null;
+								continue;
+							}
+							flushBranches();
+							var parsed = parseStepHeader(header);
+							blocks.push({
+								type: "step",
+								actors: parsed.actors || [],
+								method:
+									pendingAttrs.method ||
+									parsed.method ||
+									null,
+								endpoint:
+									pendingAttrs.endpoint ||
+									parsed.endpoint ||
+									null,
+								desc: pendingAttrs.desc || null,
+								items: [],
+							});
+							pendingAttrs = {};
+							continue;
+						}
+						if (/^> /.test(line)) {
+							var content = line.replace(/^> /, "");
+							var colonIndex = content.indexOf(":");
+							if (colonIndex === -1) continue;
+							var key = content.slice(0, colonIndex).trim();
+							var value = content.slice(colonIndex + 1).trim();
+							var lastBlock = blocks[blocks.length - 1];
+							var branchItems = inBranches
+								? currentBranch === "a"
+									? branchA.items
+									: branchB.items
+								: null;
+							var currentStep =
+								!inBranches &&
+								lastBlock &&
+								lastBlock.type === "step"
+									? lastBlock
+									: null;
+							var currentItems =
+								branchItems ||
+								(currentStep ? currentStep.items : null);
+							if (
+								key === "mode" &&
+								blocks.length === 0 &&
+								!currentRefGroup &&
+								!currentRefEntry
+							) {
+								tabMode = value.trim().toLowerCase();
+								continue;
+							}
+							if (
+								key === "autoload" &&
+								blocks.length === 0 &&
+								!currentRefGroup &&
+								!currentRefEntry
+							) {
+								blocks.push({
+									type: "ref_autoload",
+									value: value.trim().toLowerCase(),
+								});
+								continue;
+							}
+							if (key === "info" || key === "warn") {
+								var alert = {
+									type: "alert",
+									style: key,
+									text: value,
+								};
+								if (currentItems) currentItems.push(alert);
+								else blocks.push(alert);
+								continue;
+							}
+							if (key === "timer") {
+								var timer = { type: "timer", text: value };
+								if (currentItems) currentItems.push(timer);
+								else blocks.push(timer);
+								continue;
+							}
+							if (currentRefEntry) {
+								if (key === "method")
+									currentRefEntry.method = value;
+								else if (key === "method_style")
+									currentRefEntry.method_style = value;
+								else if (key === "journey")
+									currentRefEntry.journeys.push.apply(
+										currentRefEntry.journeys,
+										value.split("|").map(function (item) {
+											return item.trim();
+										}),
+									);
+								else if (key === "desc")
+									currentRefEntry.desc = value;
+								else if (key === "payload")
+									currentRefEntry.payload = value;
+								else if (
+									key === "payload_state" ||
+									key === "payload_open"
+								)
+									currentRefEntry.payload_state =
+										normalizeDisclosureState(value);
+								else if (key === "search_hint")
+									currentRefEntry.search_hint = value;
+								continue;
+							}
+							if (key === "search_hint") {
+								pendingSearchHint = value;
+								pendingAttrs = {};
+								continue;
+							}
+							if (
+								currentStep &&
+								["method", "endpoint", "desc"].indexOf(key) >= 0
+							) {
+								currentStep[key] = value;
+								continue;
+							}
+							if (
+								currentItems &&
+								[
+									"payload",
+									"payload_label",
+									"payload_state",
+									"payload_open",
+									"db",
+									"db_title",
+									"db_note",
+									"note",
+								].indexOf(key) >= 0
+							) {
+								if (key === "payload")
+									currentItems.push({
+										type: "payload",
+										key: value,
+										label: null,
+										state: "closed",
+									});
+								else if (key === "payload_label")
+									assignPayloadAttr(
+										currentItems,
+										"label",
+										value,
+									);
+								else if (
+									key === "payload_state" ||
+									key === "payload_open"
+								)
+									assignPayloadAttr(
+										currentItems,
+										"state",
+										value,
+									);
+								else if (key === "db")
+									currentItems.push(
+										Object.assign(
+											{ type: "db" },
+											parseDbDescriptor(value),
+										),
+									);
+								else if (key === "db_title") {
+									for (
+										var di = currentItems.length - 1;
+										di >= 0;
+										di--
+									) {
+										if (currentItems[di].type === "db") {
+											currentItems[di].title = value;
+											break;
+										}
+									}
+								} else if (key === "db_note") {
+									for (
+										var dn = currentItems.length - 1;
+										dn >= 0;
+										dn--
+									) {
+										if (currentItems[dn].type === "db") {
+											currentItems[dn].note = value;
+											break;
+										}
+									}
+								} else if (key === "note")
+									currentItems.push({
+										type: "note",
+										text: value,
+									});
+								continue;
+							}
+							pendingAttrs[key] = value;
+							continue;
+						}
+						if (/^---/.test(line)) {
+							if (inBranches) continue;
+							if (currentRefGroup) {
+								flushRefEntry();
+								continue;
+							}
+							blocks.push({ type: "connector" });
+						}
+					}
+					flushBranches();
+					flushRefGroup();
+					return blocks;
+				}
+				function renderInline(text) {
+					return escapeHtml(text)
+						.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+						.replace(/`(.+?)`/g, "<code>$1</code>");
+				}
+				function renderPayloadBlock(payload) {
+					var stateAttr = payload.state === "open" ? " open" : "";
+					return (
+						'				<details class="payload-block"' +
+						stateAttr +
+						'>\n					<summary class="payload-summary">\n						<span class="payload-label">' +
+						escapeHtml(payload.label || "Payload") +
+						'</span>\n						<span class="payload-key">' +
+						escapeHtml(payload.key) +
+						'</span>\n					</summary>\n					<div class="payload-body"><pre data-key="' +
+						escapeHtml(payload.key) +
+						'"></pre></div>\n				</details>\n'
+					);
+				}
+				function humanizePayloadKey(key) {
+					return String(key || "")
+						.replace(/[-_]+/g, " ")
+						.replace(/\s+/g, " ")
+						.trim()
+						.replace(/\b\w/g, function (char) {
+							return char.toUpperCase();
+						});
+				}
+				function expandReferenceAutoload(blocks, payloadDefs) {
+					var referenced = /* @__PURE__ */ new Set();
+					var filtered = [];
+					var shouldAutoloadPayloads = false;
+					(blocks || []).forEach(function (block) {
+						if (block.type === "ref_autoload") {
+							if (
+								String(block.value || "")
+									.trim()
+									.toLowerCase() === "payloads"
+							) {
+								shouldAutoloadPayloads = true;
+							}
+							return;
+						}
+						if (block.type === "ref_group") {
+							(block.entries || []).forEach(function (entry) {
+								if (entry.payload)
+									referenced.add(entry.payload);
+							});
+						}
+						filtered.push(block);
+					});
+					if (!shouldAutoloadPayloads) {
+						return filtered;
+					}
+					var autoEntries = (payloadDefs || [])
+						.filter(function (def) {
+							return def && def.key && !referenced.has(def.key);
+						})
+						.map(function (def) {
+							var title = humanizePayloadKey(def.key);
+							var sourceLabel = def.file
+								? "Payload carregado automaticamente de `" +
+									def.file +
+									"`."
+								: "Payload inline carregado automaticamente de `# Payloads`.";
+							return {
+								title: title,
+								method: null,
+								method_style: null,
+								journeys: [],
+								desc: sourceLabel,
+								payload: def.key,
+								payload_state: "closed",
+								search_hint:
+									def.key +
+									" " +
+									title.toLowerCase() +
+									" " +
+									(def.file || "inline payload"),
+							};
+						});
+					if (autoEntries.length > 0) {
+						filtered.push({
+							type: "ref_group",
+							label: "Payloads registrados",
+							search_hint: "payloads catalogo automatico",
+							entries: autoEntries,
+						});
+					}
+					return filtered;
+				}
+				function buildTabHtml(blocks, options) {
+					options = options || {};
+					blocks = expandReferenceAutoload(
+						blocks,
+						options.payloadDefs || [],
+					);
+					var html = "";
+					var stepNum = 0;
+					var refSearchRendered = false;
+					function renderItem(item, context) {
+						context = context || {};
+						if (item.type === "payload")
+							return renderPayloadBlock(item);
+						if (item.type === "db") {
+							var noteHtml = item.note
+								? "\n					<p>" + renderInline(item.note) + "</p>"
+								: "";
+							var tablePills = item.tables
+								.map(function (table) {
+									return (
+										'					<span class="db-table-pill">tabela: ' +
+										escapeHtml(table) +
+										"</span>"
+									);
+								})
+								.join("\n");
+							return (
+								'				<div class="db-block">\n					<div class="db-icon">DB</div>\n					<div class="db-info">\n						<h4>' +
+								escapeHtml(
+									inferDbTitle(item, context.actors || []),
+								) +
+								"</h4>" +
+								noteHtml +
+								"\n" +
+								tablePills +
+								"\n					</div>\n				</div>\n"
+							);
+						}
+						if (item.type === "note") {
+							return item.text
+								.split("|")
+								.map(function (part) {
+									return (
+										'				<div class="note-line">' +
+										renderInline(part.trim()) +
+										"</div>\n"
+									);
+								})
+								.join("");
+						}
+						if (item.type === "alert") {
+							var icon = item.style === "warn" ? "!" : "i";
+							return (
+								'				<div class="alert alert-' +
+								item.style +
+								' alert-inline"><span class="alert-icon">' +
+								icon +
+								"</span><div>" +
+								renderInline(item.text) +
+								"</div></div>\n"
+							);
+						}
+						if (item.type === "timer") {
+							return (
+								'				<div class="timer-block timer-inline"><span class="timer-icon">T</span>' +
+								renderInline(item.text) +
+								"</div>\n"
+							);
+						}
+						return "";
+					}
+					blocks.forEach(function (block) {
+						if (block.type === "alert") {
+							var icon = block.style === "warn" ? "!" : "i";
+							html +=
+								'		<div class="alert alert-' +
+								block.style +
+								'"><span class="alert-icon">' +
+								icon +
+								"</span><div>" +
+								renderInline(block.text) +
+								"</div></div>\n\n";
+							return;
+						}
+						if (block.type === "journey") {
+							stepNum = 0;
+							html +=
+								'		<div class="journey-banner"><div class="journey-kicker">Jornada</div><div class="journey-title">' +
+								escapeHtml(block.label) +
+								"</div></div>\n\n";
+							return;
+						}
+						if (block.type === "phase") {
+							html +=
+								'		<div class="phase"><div class="phase-line"></div><div class="phase-label">' +
+								escapeHtml(block.label) +
+								'</div><div class="phase-line"></div></div>\n\n';
+							return;
+						}
+						if (block.type === "connector") {
+							html += '		<div class="connector">\u2193</div>\n\n';
+							return;
+						}
+						if (block.type === "timer") {
+							html +=
+								'		<div class="timer-block"><span class="timer-icon">T</span>' +
+								renderInline(block.text) +
+								"</div>\n\n";
+							return;
+						}
+						if (block.type === "step") {
+							stepNum++;
+							var headerInner =
+								'<div class="step-num">' + stepNum + "</div>\n";
+							var actors = block.actors || [];
+							for (var ai = 0; ai < actors.length; ai++) {
+								if (ai > 0)
+									headerInner +=
+										'				<span class="arrow-icon">\u2192</span>\n';
+								if (ai === actors.length - 1 && block.method) {
+									headerInner +=
+										'				<span class="method ' +
+										methodClass(block.method) +
+										'">' +
+										escapeHtml(block.method) +
+										"</span>\n";
+									if (block.endpoint) {
+										headerInner +=
+											'				<span class="endpoint">' +
+											escapeHtml(block.endpoint) +
+											"</span>\n";
+										headerInner +=
+											'				<span class="arrow-icon">\u2192</span>\n';
+									}
+								}
+								headerInner +=
+									"				" + badgeHtml(actors[ai]) + "\n";
+							}
+							if (block.method && actors.length === 0) {
+								headerInner +=
+									'				<span class="method ' +
+									methodClass(block.method) +
+									'">' +
+									escapeHtml(block.method) +
+									"</span>\n";
+							}
+							if (block.desc) {
+								headerInner +=
+									'				<span class="step-desc">' +
+									renderInline(block.desc) +
+									"</span>\n";
+							}
+							var bodyItems = (block.items || [])
+								.map(function (item) {
+									return renderItem(item, { actors: actors });
+								})
+								.join("");
+							var bodyHtml = bodyItems
+								? '			<div class="step-body">\n' +
+									bodyItems +
+									"			</div>\n"
+								: "";
+							html +=
+								'		<div class="step">\n			<div class="step-header">\n' +
+								headerInner +
+								"			</div>\n" +
+								bodyHtml +
+								"		</div>\n\n";
+							return;
+						}
+						if (block.type === "branches") {
+							var renderBranch = function (branch, letter) {
+								var itemsHtml = (branch.items || [])
+									.map(function (item) {
+										return renderItem(item);
+									})
+									.join("");
+								return (
+									'			<div class="branch-card">\n				<div class="branch-card-header"><div class="branch-num">' +
+									letter.toUpperCase() +
+									'</div><span class="branch-title">' +
+									escapeHtml(branch.label) +
+									'</span></div>\n				<div class="branch-body">\n' +
+									itemsHtml +
+									"				</div>\n			</div>\n"
+								);
+							};
+							html +=
+								'		<div class="branches-2">\n' +
+								renderBranch(block.a, "a") +
+								renderBranch(block.b, "b") +
+								"		</div>\n\n";
+							stepNum = 0;
+							return;
+						}
+						if (block.type === "ref_group") {
+							if (!refSearchRendered) {
+								html +=
+									'		<div class="ref-search-bar"><input type="text" id="ref-search" placeholder="Buscar payload, jornada, endpoint ou conteudo..." oninput="filterRef(this.value)" /></div>\n\n';
+								refSearchRendered = true;
+							}
+							var entriesHtml = (block.entries || [])
+								.map(function (entry) {
+									var metaHtml = "";
+									if (entry.method) {
+										var style =
+											entry.method_style === "get"
+												? "ref-tag-get"
+												: "ref-tag-method";
+										metaHtml +=
+											'						<span class="ref-tag ' +
+											style +
+											'">' +
+											escapeHtml(entry.method) +
+											"</span>\n";
+									}
+									(entry.journeys || []).forEach(
+										function (journey) {
+											metaHtml +=
+												'						<span class="ref-tag ref-tag-journey">' +
+												escapeHtml(journey) +
+												"</span>\n";
+										},
+									);
+									var payloadHtml = entry.payload
+										? renderPayloadBlock({
+												key: entry.payload,
+												label: "JSON de refer\xEAncia",
+												state:
+													entry.payload_state ||
+													"closed",
+											}).replace(/\t\t\t\t/g, "					")
+										: "";
+									return (
+										'			<div class="ref-entry" data-ref-search="' +
+										escapeHtml(entry.search_hint || "") +
+										'">\n				<div class="ref-header">\n					<div class="ref-title">' +
+										escapeHtml(entry.title) +
+										'</div>\n					<div class="ref-meta">\n' +
+										metaHtml +
+										'					</div>\n				</div>\n				<div class="ref-body">\n					<div class="ref-desc">' +
+										renderInline(entry.desc) +
+										"</div>\n" +
+										payloadHtml +
+										"				</div>\n			</div>\n"
+									);
+								})
+								.join("\n");
+							html +=
+								'		<div class="ref-group">\n			<div class="ref-group-title">' +
+								escapeHtml(block.label) +
+								"</div>\n" +
+								entriesHtml +
+								"		</div>\n\n";
+						}
+					});
+					return html;
+				}
+				function injectPayloads(html, payloads) {
+					return html.replace(
+						/<pre\s+([^>]*data-key="([^"]+)"[^>]*)>([\s\S]*?)<\/pre>/g,
+						function (match, attrs, key) {
+							if (
+								!Object.prototype.hasOwnProperty.call(
+									payloads,
+									key,
+								)
+							)
+								return match;
+							return (
+								"<pre " +
+								attrs +
+								">" +
+								escapeHtml(
+									JSON.stringify(payloads[key], null, 2),
+								) +
+								"</pre>"
+							);
+						},
+					);
+				}
+				function buildTabsContentHtml(
+					tabSources,
+					glossaryHtml,
+					payloadDefs,
+				) {
+					var tabsHtml = tabSources
+						.map(function (tabSource, index) {
+							var tabId = "t" + (index + 1);
+							var active = index === 0 ? " active" : "";
+							var blocks = parseTabMd(tabSource.markdown);
+							return (
+								'	<div id="' +
+								tabId +
+								'" class="tab-content' +
+								active +
+								'">\n' +
+								buildTabHtml(blocks, {
+									payloadDefs: payloadDefs || [],
+								}) +
+								"	</div>\n"
+							);
+						})
+						.join("\n");
+					var glossId = "t" + (tabSources.length + 1);
+					return (
+						tabsHtml +
+						'\n	<div id="' +
+						glossId +
+						'" class="tab-content">\n' +
+						glossaryHtml +
+						"	</div>\n"
+					);
+				}
+				function buildOutputRuntimeScript() {
+					return "(function () {function highlightJson(text){var s=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');return s.replace(/(\\\"(?:\\\\u[0-9a-fA-F]{4}|\\\\[^u]|[^\\\\\\\"])*\\\"(?:\\\\s*:)?|\\\\btrue\\\\b|\\\\bfalse\\\\b|\\\\bnull\\\\b|-?\\\\d+(?:\\\\.\\\\d*)?(?:[eE][+\\\\-]?\\\\d+)?)/g,function(match){var cls='json-num';if(/^\\\"/.test(match)){cls=/:$/.test(match)?'json-key':'json-str';}else if(match==='true'||match==='false'){cls='json-bool';}else if(match==='null'){cls='json-null';}return '<span class=\"'+cls+'\">'+match+'</span>';});}function init(){document.querySelectorAll('pre[data-key]').forEach(function(pre){var text=pre.textContent.trim();if(text)pre.innerHTML=highlightJson(text);});}window.showTab=function(id,btn){document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active');});document.querySelectorAll('.tab-btn').forEach(function(el){el.classList.remove('active');});document.getElementById(id).classList.add('active');btn.classList.add('active');};window.filterRef=function(q){var term=q.toLowerCase().trim();document.querySelectorAll('.ref-entry').forEach(function(entry){var title=entry.querySelector('.ref-title');var pre=entry.querySelector('pre');var haystack=(entry.dataset.refSearch||'')+' '+(title?title.textContent:'')+' '+(pre?pre.textContent:'');entry.classList.toggle('hidden',term.length>0&&!haystack.toLowerCase().includes(term));});};window.filterGloss=function(q){var term=q.toLowerCase().trim();document.querySelectorAll('.gloss-card').forEach(function(card){var haystack=card.dataset.glossSearch||'';card.classList.toggle('hidden',term.length>0&&!haystack.includes(term));});document.querySelectorAll('.gloss-group').forEach(function(group){var hasVisible=Array.from(group.querySelectorAll('.gloss-card')).some(function(c){return !c.classList.contains('hidden');});group.style.display=term.length>0&&!hasVisible?'none':'';});};window.toggleTheme=function(){var html=document.documentElement;var lbl=document.getElementById('themeLabel');var current=html.getAttribute('data-theme')||'dark';var next=current==='dark'?'light':current==='light'?'corp':'dark';if(next==='dark'){html.removeAttribute('data-theme');if(lbl)lbl.textContent='Tema: escuro';}else{html.setAttribute('data-theme',next);if(lbl)lbl.textContent=next==='light'?'Tema: claro':'Tema: corp';}try{localStorage.setItem('cim-theme',next);}catch(e){}};(function applyTheme(){try{var saved=localStorage.getItem('cim-theme');if(saved==='light'||saved==='corp'){document.documentElement.setAttribute('data-theme',saved);var lbl=document.getElementById('themeLabel');if(lbl)lbl.textContent=saved==='light'?'Tema: claro':'Tema: corp';}}}catch(e){}})();if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}})();";
+				}
+				function normalizeMacroFragment(html) {
+					return String(html || "")
+						.replace(
+							new RegExp(
+								"^\\s*" + "<" + "!DOCTYPE[^>]*>\\s*",
+								"i",
+							),
+							"",
+						)
+						.replace(
+							new RegExp("<" + "html\\b[^>]*>\\s*", "gi"),
+							"",
+						)
+						.replace(
+							new RegExp("\\s*" + "<" + "/html>\\s*", "gi"),
+							"",
+						)
+						.replace(
+							new RegExp("<" + "head\\b[^>]*>\\s*", "gi"),
+							"",
+						)
+						.replace(
+							new RegExp("\\s*" + "<" + "/head>\\s*", "gi"),
+							"",
+						)
+						.replace(
+							new RegExp("<" + "body\\b[^>]*>\\s*", "gi"),
+							"",
+						)
+						.replace(
+							new RegExp("\\s*" + "<" + "/body>\\s*", "gi"),
+							"",
+						)
+						.replace(
+							new RegExp("<" + "meta\\b[^>]*>\\s*", "gi"),
+							"",
+						)
+						.replace(
+							new RegExp(
+								"<" +
+									"title\\b[^>]*>[\\s\\S]*?" +
+									"<" +
+									"/title>\\s*",
+								"gi",
+							),
+							"",
+						)
+						.trim();
+				}
+				function wrapOutputDocument(fragment, title) {
+					return (
+						DOC_TYPE +
+						"\n" +
+						TAG_HTML_OPEN +
+						"\n" +
+						TAG_HEAD_OPEN +
+						"\n\t" +
+						TAG_META_CHARSET +
+						"\n\t" +
+						TAG_META_VIEWPORT +
+						"\n\t" +
+						TAG_TITLE_OPEN +
+						escapeHtml(title || "FlowDoc") +
+						TAG_TITLE_CLOSE +
+						"\n" +
+						TAG_HEAD_CLOSE +
+						"\n" +
+						TAG_BODY_OPEN +
+						"\n" +
+						fragment +
+						"\n" +
+						TAG_BODY_CLOSE +
+						"\n" +
+						TAG_HTML_CLOSE +
+						"\n"
+					);
+				}
+				function renderOutputDocument(configText) {
+					var cfg = parseConfigMd(configText);
+					var payloads = resolveInlinePayloads(cfg);
+					var tabs = resolveInlineTabs(cfg);
+					var glossaryBundle = loadInlineGlossary(cfg);
+					var glossaryHtml = buildGlossaryHtml(
+						glossaryBundle.terms,
+						glossaryBundle,
+					);
+					var tabsContentHtml = buildTabsContentHtml(
+						tabs,
+						glossaryHtml,
+						cfg.payload_defs || [],
+					);
+					var fragment =
+						TAG_STYLE_OPEN +
+						"\n" +
+						OUTPUT_STYLES +
+						"\n" +
+						TAG_STYLE_CLOSE +
+						"\n" +
+						buildHeaderHtml(cfg) +
+						"\n" +
+						buildActorsHtml(cfg) +
+						"\n" +
+						buildTabsNavHtml(cfg) +
+						"\n" +
+						tabsContentHtml +
+						"\n" +
+						TAG_SCRIPT_OPEN +
+						"\n" +
+						buildOutputRuntimeScript() +
+						"\n" +
+						TAG_SCRIPT_CLOSE +
+						"\n";
+					fragment = normalizeMacroFragment(
+						injectPayloads(fragment, payloads),
+					);
+					return {
+						fragment: fragment,
+						html: wrapOutputDocument(
+							fragment,
+							cfg.title || "FlowDoc",
+						),
+						cfg: cfg,
+						tabCount: tabs.length,
+						payloadCount: Object.keys(payloads).length,
+					};
+				}
+				function buildFileName(cfg) {
+					var base = (cfg.service || cfg.title || "wiki-doc")
+						.toLowerCase()
+						.normalize("NFD")
+						.replace(/[\u0300-\u036f]/g, "")
+						.replace(/[^a-z0-9]+/g, "-")
+						.replace(/^-+|-+$/g, "");
+					return (base || "wiki-doc") + ".html";
+				}
+				function renderPreview() {
+					try {
+						var result = renderOutputDocument(editor.value);
+						lastBuild.fragment = result.fragment;
+						lastBuild.html = result.html;
+						lastBuild.fileName = buildFileName(result.cfg);
+						previewFrame.srcdoc = result.html;
+						previewMeta.textContent =
+							result.tabCount +
+							" aba(s) \xB7 " +
+							result.payloadCount +
+							" payload(s) \xB7 " +
+							lastBuild.fileName;
+						setStatus(
+							previewStatus,
+							"HTML gerado com sucesso.",
+							"success",
+						);
+						setStatus(
+							editorStatus,
+							"Config processado sem erro.",
+							"success",
+						);
+						showPanel("preview");
+					} catch (err) {
+						setStatus(previewStatus, err.message, "error");
+						setStatus(editorStatus, err.message, "error");
+					}
+				}
+				function downloadHtml() {
+					if (!lastBuild.html) {
+						renderPreview();
+						if (!lastBuild.html) return;
+					}
+					var blob = new Blob([lastBuild.html], {
+						type: "text/html;charset=utf-8",
+					});
+					var url = URL.createObjectURL(blob);
+					var link = document.createElement("a");
+					link.href = url;
+					link.download = lastBuild.fileName || "wiki-doc.html";
+					document.body.appendChild(link);
+					link.click();
+					link.remove();
+					URL.revokeObjectURL(url);
+				}
+				function writeClipboard(text, successMessage) {
+					if (!text) return;
+					if (navigator.clipboard && navigator.clipboard.writeText) {
+						navigator.clipboard
+							.writeText(text)
+							.then(function () {
+								setStatus(
+									previewStatus,
+									successMessage,
+									"success",
+								);
+							})
+							.catch(function (err) {
+								setStatus(
+									previewStatus,
+									"Falha ao copiar: " + err.message,
+									"error",
+								);
+							});
+						return;
+					}
+					setStatus(
+						previewStatus,
+						"Clipboard API indispon\xEDvel neste navegador.",
+						"error",
+					);
+				}
+				function copyHtml() {
+					if (!lastBuild.html) {
+						renderPreview();
+						if (!lastBuild.html) return;
+					}
+					writeClipboard(lastBuild.html, "HTML completo copiado.");
+				}
+				function extractMacroSnippet(html) {
+					return normalizeMacroFragment(html);
+				}
+				function copyMacroSnippet() {
+					if (!lastBuild.fragment && !lastBuild.html) {
+						renderPreview();
+						if (!lastBuild.fragment && !lastBuild.html) return;
+					}
+					writeClipboard(
+						lastBuild.fragment ||
+							extractMacroSnippet(lastBuild.html),
+						"Snippet da wiki copiado.",
+					);
+				}
+				function loadExampleConfig() {
+					editor.value =
+						document
+							.getElementById("defaultConfigSeed")
+							.value.trim() + "\n";
+					updateEditorHighlight();
+					setStatus(
+						editorStatus,
+						"Exemplo carregado no editor.",
+						"success",
+					);
+				}
+				function importConfigFile(file) {
+					if (!file) return;
+					var reader = new FileReader();
+					reader.onload = function (event) {
+						editor.value = String(
+							event.target.result || "",
+						).replace(/\r\n/g, "\n");
+						updateEditorHighlight();
+						setStatus(
+							editorStatus,
+							"Arquivo importado: " + file.name,
+							"success",
+						);
+					};
+					reader.onerror = function () {
+						setStatus(
+							editorStatus,
+							"Falha ao ler arquivo.",
+							"error",
+						);
+					};
+					reader.readAsText(file, "utf-8");
+				}
+				window.showBuilderPanel = showPanel;
+				window.toggleBuilderTheme = toggleBuilderTheme;
+				window.builderLoadExample = loadExampleConfig;
+				window.builderRender = renderPreview;
+				window.builderCopyHtml = copyHtml;
+				window.builderDownloadHtml = downloadHtml;
+				window.builderCopyMacro = copyMacroSnippet;
+				window.builderEditorInput = updateEditorHighlight;
+				window.builderEditorScroll = syncEditorScroll;
+				window.builderFileChange = function (input) {
+					importConfigFile(input.files[0]);
+					input.value = "";
+				};
+				window.CimWikiBuilder = {
+					renderConfigToHtml: function (configText) {
+						return renderOutputDocument(configText);
+					},
+					renderConfigToFragment: function (configText) {
+						return renderOutputDocument(configText).fragment;
+					},
+					extractMacroSnippet: extractMacroSnippet,
+					getExampleConfig: function () {
+						return document
+							.getElementById("defaultConfigSeed")
+							.value.trim();
+					},
+				};
+
+				function bootBuilder() {
+					loadSavedTheme();
+					applyGuideHighlight();
+					loadExampleConfig();
+				}
+
+				if (window.AJS && typeof window.AJS.toInit === "function") {
+					window.AJS.toInit(bootBuilder);
+				} else if (document.readyState === "loading") {
+					document.addEventListener("DOMContentLoaded", bootBuilder);
+				} else {
+					bootBuilder();
+				}
+			})();
+		</script>
+	</body>
+</html>
